@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suiter Cleans</title>
+<meta name="description" content="Turnovers done to one standard: cleans, checklists, and cleaner craft.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./suiter-mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --coral:#F04452; --ink:#202B2D; --porcelain:#F7F6F1; --mint:#63D2B6;
+    --sea:#DDF3EC; --sand:#D7C5A8; --card:#ffffff;
+    --muted:rgba(32,43,45,.62); --line:rgba(32,43,45,.10);
+    --shadow:0 12px 32px rgba(32,43,45,.10);
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--porcelain); color:var(--ink);
+    min-height:100dvh;
+  }
+  h1,h2,h3,.display{font-family:Montserrat,Inter,ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.01em}
+  button{font:inherit;cursor:pointer}
+  input,select,textarea{font:inherit}
+  .screen{display:none;min-height:100dvh;flex-direction:column;align-items:center;justify-content:flex-start;padding:28px 20px 40px}
+  .screen.active{display:flex}
+  .wrap{width:100%;max-width:430px;margin:0 auto}
+  .topbar{width:100%;max-width:430px;display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .backbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;width:40px;height:40px;font-size:18px;line-height:1;color:var(--ink)}
+  .logo{display:flex;align-items:center;gap:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .center{text-align:center}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .btn{display:block;width:100%;border:none;border-radius:999px;padding:15px 20px;font-weight:600;font-size:16px;background:var(--coral);color:#fff;box-shadow:0 8px 20px rgba(240,68,82,.28)}
+  .btn.secondary{background:var(--sea);color:var(--ink);box-shadow:none}
+  .btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+  .btn.outline{background:transparent;color:var(--coral);box-shadow:none;border:2px solid var(--coral)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .rolecard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .rolecard .glyph{width:48px;height:48px;border-radius:16px;background:var(--sea);display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto}
+  .rolecard b{display:block;font-family:Montserrat,sans-serif;font-size:17px}
+  .rolecard span{color:var(--muted);font-size:13px}
+  label.f{display:block;margin:14px 0 6px;font-size:13px;font-weight:600}
+  input.f,select.f,textarea.f{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:16px}
+  textarea.f{min-height:90px;resize:vertical}
+  .avatar{width:56px;height:56px;border-radius:50%;background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-weight:700;font-size:22px;flex:0 0 auto}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{background:var(--sea);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600}
+  .menuitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
+  .menuitem b{font-family:Montserrat,sans-serif;font-size:15px;display:block}
+  .menuitem span{color:var(--muted);font-size:13px}
+  .menuitem .chev{margin-left:auto;color:var(--muted);font-size:18px}
+  .pill{display:inline-block;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;background:var(--sea)}
+  .pill.emergency{background:var(--coral);color:#fff}
+  .pill.accepted,.pill.completed,.pill.checked,.pill.verified{background:var(--mint);color:var(--ink)}
+  .pill.in_progress,.pill.pending_review{background:var(--sand);color:var(--ink)}
+  .pill.cancelled,.pill.declined,.pill.flagged,.pill.flagged_beyond_capability{background:#eee9df;color:var(--muted)}
+  .empty{padding:26px 10px;text-align:center;color:var(--muted)}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--ink);color:#fff;border-radius:999px;padding:11px 18px;font-size:14px;display:none;max-width:90vw;text-align:center;z-index:50}
+  a{color:var(--coral)}
+  .homhead{display:flex;align-items:center;gap:12px}
+  .homhead .grow{flex:1}
+  .homhead b{font-family:Montserrat,sans-serif;font-size:17px;display:block}
+  .homhead span{color:var(--muted);font-size:13px}
+  /* Queue swipe card */
+  .swipe{border:1px solid var(--line);background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .swipe .cover{height:130px;display:flex;align-items:flex-end;padding:12px;color:#fff;position:relative}
+  .swipe .cover .badge{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700}
+  .swipe .cover .badge.hot{background:var(--coral);color:#fff}
+  .swipe .body{padding:16px 18px}
+  .swipe b{font-family:Montserrat,sans-serif;font-size:17px;display:block}
+  .swipe .meta{color:var(--muted);font-size:13px}
+  .swipe .pay{margin-top:10px;font-size:16px}
+  .swipe .pay b{display:inline;font-size:18px}
+  .swipebtns{display:flex;gap:10px}
+  .swipebtns .btn{flex:1}
+  /* Clean rows */
+  .cleanrow{display:flex;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);align-items:center}
+  .cleanrow .thumb{width:56px;height:56px;border-radius:16px;flex:0 0 auto}
+  .cleanrow b{font-family:Montserrat,sans-serif;font-size:15px;display:block}
+  .cleanrow .meta{color:var(--muted);font-size:13px}
+  .factgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fact{background:var(--porcelain);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .fact b{display:block;font-size:14px}
+  .fact span{color:var(--muted);font-size:12px}
+  .warnbox{background:#fdf1e3;border:1px solid #ecd9bd;border-radius:16px;padding:14px 16px;font-size:14px}
+  .okbox{background:var(--sea);border-radius:16px;padding:14px 16px;font-size:14px}
+  .tglrow{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+  .tglrow:last-child{border-bottom:none}
+  .tglrow .grow{flex:1}
+  .tglrow b{display:block;font-size:15px}
+  .tglrow span{color:var(--muted);font-size:13px}
+  .tgl{width:52px;height:30px;border-radius:999px;background:#ddd6c4;border:none;position:relative;flex:0 0 auto;padding:0}
+  .tgl i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;display:block}
+  .tgl.on{background:var(--coral)}
+  .tgl.on i{left:25px}
+  /* Checklist */
+  .progress{height:10px;border-radius:999px;background:var(--sea);overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--mint);border-radius:999px}
+  .citem{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+  .citem:last-child{border-bottom:none}
+  .citem .grow{flex:1}
+  .citem .lbl{font-size:15px;display:block}
+  .citem .sub{color:var(--muted);font-size:13px}
+  .citem .checkbtn{border:none;border-radius:999px;padding:10px 16px;font-weight:600;font-size:14px;background:var(--coral);color:#fff;flex:0 0 auto}
+  .citem .checkbtn.done{background:var(--sea);color:var(--ink)}
+  .citem .photo{margin-top:8px;display:flex;gap:8px}
+  .citem .photo input{flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:14px}
+  /* Suiter Standard path map */
+  .pathmap{position:relative;padding:6px 0 6px 8px}
+  .pathnode{display:flex;gap:14px;align-items:flex-start;position:relative;padding:0 0 26px 0;width:100%;background:none;border:none;text-align:left}
+  .pathnode:last-child{padding-bottom:4px}
+  .pathnode::before{content:"";position:absolute;left:27px;top:58px;bottom:2px;width:3px;border-radius:2px;background:var(--sea)}
+  .pathnode:last-child::before{display:none}
+  .pathnode .dot{width:56px;height:56px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-weight:700;font-size:19px;flex:0 0 auto;z-index:1;color:var(--muted)}
+  .pathnode.done .dot{background:var(--mint);border-color:var(--mint);color:var(--ink)}
+  .pathnode.current .dot{border-color:var(--coral);color:var(--coral);box-shadow:0 0 0 5px rgba(240,68,82,.14)}
+  .pathnode.skipped .dot{background:var(--sand);border-color:var(--sand);color:var(--ink)}
+  .pathnode .grow{flex:1;padding-top:6px}
+  .pathnode b{font-family:Montserrat,sans-serif;font-size:16px;display:block}
+  .pathnode span{color:var(--muted);font-size:13px}
+  .dots{display:flex;gap:6px;justify-content:center;margin:16px 0}
+  .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+  .dots i.on{background:var(--coral)}
+  /* Calendar */
+  .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .calhead h3{margin:0;font-size:18px}
+  .calnav{border:1px solid var(--line);background:#fff;border-radius:999px;width:38px;height:38px;font-size:17px;color:var(--ink)}
+  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .caldow{text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0}
+  .calday{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--ink);position:relative;padding:4px 5px;text-align:left}
+  .calday.dim{opacity:.32}
+  .calday.clean{background:var(--sea);border-color:var(--mint)}
+  .calday.today{outline:2px solid var(--ink);outline-offset:-2px}
+  .evrow{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .evrow:last-child{border-bottom:none}
+  .evrow .when{color:var(--muted);font-size:13px;white-space:nowrap}
+  .msgbox{background:var(--porcelain);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:14px;white-space:pre-wrap}
+  .numrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .numrow:last-child{border-bottom:none}
+  .numrow .grow{flex:1}
+  .numrow input{width:74px;padding:10px;border-radius:12px;border:1px solid var(--line);font-size:15px;text-align:center}
+  /* Landing and login backdrop (same pattern as the sibling shells) */
+  .screen{position:relative;z-index:1}
+  .backdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
+  body.has-backdrop .backdrop{opacity:1;visibility:visible;transition:opacity .6s ease}
+  .backdrop-scale{position:absolute;inset:-6%;filter:blur(7px) saturate(.9);-webkit-filter:blur(7px) saturate(.9)}
+  .backdrop-track{display:flex;flex-direction:column;animation:bd-scroll 95s linear infinite;animation-play-state:paused;will-change:transform}
+  body.has-backdrop .backdrop-track{animation-play-state:running}
+  @keyframes bd-scroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+  .backdrop-wash{position:absolute;inset:0;background:linear-gradient(180deg,rgba(247,246,241,.68),rgba(247,246,241,.84))}
+  .backdrop .screen{display:flex;min-height:0;justify-content:flex-start;padding:30px 20px}
+  .float-card{background:rgba(255,255,255,.96);box-shadow:0 24px 48px rgba(32,43,45,.16)}
+  @media (prefers-reduced-motion: reduce){
+    .backdrop-track{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Brand lockup: transparent SVG render of the kit artwork (traced from
+     SuiterStays_logo.png; see the Feeds shell and BACKDROP-PASS-REPORT.md).
+     Defined once here, placed with <use> on the landing and role screens. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="suiter-lockup">
+      <path d="M603 187L540 254L479 187L387 251L387 407L539 531L692 407L692 251Z M540 278L561 301L540 322L519 302Z M474 208L529 266L497 302L540 344L583 302L551 266L604 208L676 258L676 401L540 512L403 401L403 259Z" fill="#FF0000" fill-rule="evenodd"/>
+      <path d="M398 659L409 672L454 670L495 658L522 669L540 672L562 669L583 658L619 669L671 672L682 660L541 547Z M430 655L539 567L650 655L612 652L573 635L573 646L569 650L550 656L534 656L515 651L507 646L508 635L471 651L451 655Z" fill="#2F312E" fill-rule="evenodd"/>
+      <text x="208" y="810" font-family="Montserrat, Inter, sans-serif" font-weight="600" font-size="114" textLength="663" lengthAdjust="spacingAndGlyphs"><tspan fill="#FF0000">Suiter</tspan><tspan fill="#202B2D">Stays</tspan></text>
+      <text x="202" y="882" font-family="Montserrat, Inter, sans-serif" font-weight="500" font-size="51" fill="#202B2D" textLength="128" lengthAdjust="spacingAndGlyphs">Work</text>
+      <text x="392" y="882" font-family="Montserrat, Inter, sans-serif" font-weight="500" font-size="51" fill="#202B2D" textLength="237" lengthAdjust="spacingAndGlyphs">Vacation</text>
+      <text x="692" y="882" font-family="Montserrat, Inter, sans-serif" font-weight="500" font-size="51" fill="#202B2D" textLength="186" lengthAdjust="spacingAndGlyphs">Explore</text>
+      <path d="M12 20.7C6.4 16.9 2.5 13.2 2.5 8.9 2.5 5.8 4.9 3.5 7.7 3.5c1.7 0 3.3.8 4.3 2.1.9-1.3 2.6-2.1 4.3-2.1 2.8 0 5.2 2.3 5.2 5.4 0 4.3-3.9 8-9.5 11.8z" fill="#FF0000" transform="translate(352 856) scale(0.875 0.917)"/>
+      <path d="M12 20.7C6.4 16.9 2.5 13.2 2.5 8.9 2.5 5.8 4.9 3.5 7.7 3.5c1.7 0 3.3.8 4.3 2.1.9-1.3 2.6-2.1 4.3-2.1 2.8 0 5.2 2.3 5.2 5.4 0 4.3-3.9 8-9.5 11.8z" fill="#FF0000" transform="translate(651 856) scale(0.833 0.917)"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- Screen: landing (shared across all shells: kit logo, one line, two buttons) -->
+<section class="screen" id="scr-landing">
+  <div class="wrap">
+    <div class="card float-card">
+      <div class="logo" style="justify-content:center;margin-bottom:8px">
+        <svg viewBox="195 172 690 738" role="img" aria-label="Suiter Stays" style="height:150px;width:140px;display:block"><use href="#suiter-lockup"/></svg>
+      </div>
+      <p class="center muted" style="margin:0 0 26px">Turnovers done to one standard.</p>
+      <div class="stack">
+        <button class="btn" id="landing-clean">Clean</button>
+        <button class="btn outline" id="landing-login">Login</button>
+      </div>
+      <p class="center small muted" style="margin:16px 0 0">Joining as a guest, host, or Taste instead? <a href="#" id="landing-roles">See all roles</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: role select -->
+<section class="screen" id="scr-role">
+  <div class="wrap">
+    <div class="logo" style="justify-content:center;margin-bottom:8px">
+      <svg viewBox="195 172 690 738" role="img" aria-label="Suiter Stays" style="height:110px;width:103px;display:block"><use href="#suiter-lockup"/></svg>
+    </div>
+    <h1 class="center" style="font-size:26px;margin:10px 0 6px">Welcome to Suiter Stays</h1>
+    <p class="center muted" style="margin:0 0 22px">One quick question before anything else.<br>Who are you joining as?</p>
+    <div class="stack" id="role-list"></div>
+    <p class="center small muted" style="margin-top:20px">Already have an account? <a href="#" id="goto-login">Log in</a></p>
+    <p class="center small muted" id="mode-note" style="margin-top:6px"></p>
+  </div>
+</section>
+
+<!-- Screen: signup -->
+<section class="screen" id="scr-signup">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-landing" aria-label="Back">&#8592;</button></div>
+    <div class="card">
+      <h2 style="margin:0 0 4px" id="signup-title">Create your cleaner account</h2>
+      <p class="muted small" style="margin:0">One account works on every Suiter Stays surface: Stays, Hosts, Feeds, Cleans, and Studio.</p>
+      <label class="f" for="su-name">Your name</label>
+      <input class="f" id="su-name" autocomplete="name" placeholder="Full name">
+      <label class="f" for="su-email">Email</label>
+      <input class="f" id="su-email" type="email" autocomplete="email" placeholder="you@example.com">
+      <label class="f" for="su-pass">Password</label>
+      <input class="f" id="su-pass" type="password" autocomplete="new-password" placeholder="Choose a password">
+      <div style="height:18px"></div>
+      <button class="btn" id="su-go">Create account</button>
+      <p class="small muted center" style="margin:14px 0 0">Cleaners complete Lesson 1 of The Suiter Standard before their first clean. It takes about five minutes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: login -->
+<section class="screen" id="scr-login">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-landing" aria-label="Back">&#8592;</button></div>
+    <div class="card float-card">
+      <h2 style="margin:0 0 4px">Welcome back</h2>
+      <p class="muted small" style="margin:0">Log in with the same email and password you use on every Suiter Stays surface.</p>
+      <label class="f" for="li-email">Email</label>
+      <input class="f" id="li-email" type="email" autocomplete="email" placeholder="you@example.com">
+      <label class="f" for="li-pass">Password</label>
+      <input class="f" id="li-pass" type="password" autocomplete="current-password" placeholder="Your password">
+      <div style="height:18px"></div>
+      <button class="btn" id="li-go">Log in</button>
+      <p class="small muted center" style="margin:14px 0 0">New here? <a href="#" id="goto-signup">Create an account</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: home -->
+<section class="screen" id="scr-home">
+  <div class="wrap">
+    <div class="homhead" style="margin-bottom:18px">
+      <div class="avatar" id="home-avatar">C</div>
+      <div class="grow">
+        <b id="home-name">Cleaner</b>
+        <span id="home-sub">Your cleans, one standard</span>
+      </div>
+    </div>
+    <div id="home-standard" style="margin-bottom:14px"></div>
+    <div class="stack" id="home-menu"></div>
+  </div>
+</section>
+
+<!-- Screen: queue (swipe-style cards, emergency first) -->
+<section class="screen" id="scr-queue">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Clean Queue</h2></div>
+    <p class="muted small" id="queue-count" style="margin:0 0 12px"></p>
+    <div id="queue-card"></div>
+  </div>
+</section>
+
+<!-- Screen: my cleans -->
+<section class="screen" id="scr-mine">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">My Cleans</h2></div>
+    <div class="stack" id="mine-list"></div>
+  </div>
+</section>
+
+<!-- Screen: clean detail -->
+<section class="screen" id="scr-clean">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-mine" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Clean</h2></div>
+    <div id="clean-detail"></div>
+  </div>
+</section>
+
+<!-- Screen: checklist, one room per screen -->
+<section class="screen" id="scr-checklist">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-clean" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Checklist</h2></div>
+    <div id="checklist-body"></div>
+  </div>
+</section>
+
+<!-- Screen: inventory -->
+<section class="screen" id="scr-inventory">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-clean" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Inventory</h2></div>
+    <div class="card">
+      <p class="muted small" style="margin:0 0 6px">Count what is on site, honestly. The count you submit is the count the host plans around.</p>
+      <div id="inv-items"></div>
+      <h3 style="margin:20px 0 4px;font-size:16px">Linens</h3>
+      <div class="numrow"><div class="grow">On site now</div><input type="number" id="inv-linen-onsite" min="0" value="0"></div>
+      <div class="numrow"><div class="grow">Taken offsite</div><input type="number" id="inv-linen-offsite" min="0" value="0"></div>
+      <div class="numrow"><div class="grow">Returned</div><input type="number" id="inv-linen-returned" min="0" value="0"></div>
+      <div class="tglrow">
+        <div class="grow"><b>I bring my own supplies</b><span>The bring-your-own toggle for this clean</span></div>
+        <button class="tgl" id="inv-byo" aria-label="Bring your own supplies"><i></i></button>
+      </div>
+      <label class="f" for="inv-laundry">Offsite laundry</label>
+      <select class="f" id="inv-laundry">
+        <option value="none">No laundry offsite</option>
+        <option value="with_cleaner">With me</option>
+        <option value="at_laundry">At the laundry</option>
+        <option value="returned">Returned</option>
+      </select>
+      <div style="height:18px"></div>
+      <button class="btn" id="inv-save">Save inventory</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: damage report -->
+<section class="screen" id="scr-damage">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Damage Report</h2></div>
+    <div class="card">
+      <p class="muted small" style="margin:0">A damage report is recorded against the listing and the guest who stayed. File it early and honestly.</p>
+      <label class="f" for="dmg-listing">Listing</label>
+      <select class="f" id="dmg-listing"></select>
+      <label class="f" for="dmg-guest">Guest</label>
+      <select class="f" id="dmg-guest"></select>
+      <label class="f" for="dmg-photo">Photo reference</label>
+      <input class="f" id="dmg-photo" placeholder="Link to the photo">
+      <label class="f" for="dmg-desc">What happened</label>
+      <textarea class="f" id="dmg-desc" placeholder="Describe the damage plainly"></textarea>
+      <div style="height:18px"></div>
+      <button class="btn" id="dmg-go">File report</button>
+    </div>
+    <div id="dmg-list" style="margin-top:16px"></div>
+  </div>
+</section>
+
+<!-- Screen: maintenance log -->
+<section class="screen" id="scr-maintenance">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Maintenance Log</h2></div>
+    <div class="stack" style="margin-bottom:14px">
+      <button class="btn" id="maint-new">New ticket</button>
+      <button class="btn ghost" id="maint-export">Export CSV</button>
+    </div>
+    <div class="stack" id="maint-list"></div>
+  </div>
+</section>
+
+<!-- Screen: maintenance ticket detail -->
+<section class="screen" id="scr-ticket">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-maintenance" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Ticket</h2></div>
+    <div id="ticket-body"></div>
+  </div>
+</section>
+
+<!-- Screen: new maintenance ticket -->
+<section class="screen" id="scr-ticket-new">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-maintenance" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">New Ticket</h2></div>
+    <div class="card">
+      <label class="f" for="tk-listing">Listing</label>
+      <select class="f" id="tk-listing"></select>
+      <label class="f" for="tk-title">Title</label>
+      <input class="f" id="tk-title" placeholder="What needs fixing">
+      <label class="f" for="tk-desc">Details</label>
+      <textarea class="f" id="tk-desc" placeholder="Anything the maintenance person should know"></textarea>
+      <div style="height:18px"></div>
+      <button class="btn" id="tk-go">Open ticket</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: host cleans -->
+<section class="screen" id="scr-host-cleans">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Cleans at My Listings</h2></div>
+    <div class="stack" id="host-cleans-list"></div>
+  </div>
+</section>
+
+<!-- Screen: new clean request (host) -->
+<section class="screen" id="scr-request">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">New Clean Request</h2></div>
+    <div class="card">
+      <label class="f" for="rq-listing">Listing</label>
+      <select class="f" id="rq-listing"></select>
+      <label class="f" for="rq-kind">Kind</label>
+      <select class="f" id="rq-kind">
+        <option value="standalone">Standalone clean</option>
+        <option value="emergency">Emergency clean</option>
+        <option value="deep">Deep clean</option>
+      </select>
+      <label class="f" for="rq-date">Date</label>
+      <input class="f" id="rq-date" type="date">
+      <label class="f" for="rq-amount">Pay offered (USD)</label>
+      <input class="f" id="rq-amount" type="number" min="0" step="1" placeholder="75">
+      <label class="f" for="rq-cleaner">Offer to a cleaner (optional)</label>
+      <select class="f" id="rq-cleaner"></select>
+      <label class="f" for="rq-notes">Notes</label>
+      <textarea class="f" id="rq-notes" placeholder="Anything the cleaner should know"></textarea>
+      <div style="height:18px"></div>
+      <button class="btn" id="rq-go">Post request</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: host cleaners -->
+<section class="screen" id="scr-host-cleaners">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">My Cleaners</h2></div>
+    <div class="stack" id="host-cleaners-list"></div>
+  </div>
+</section>
+
+<!-- Screen: cleaner hosts -->
+<section class="screen" id="scr-cleaner-hosts">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Hosts I Clean For</h2></div>
+    <div class="stack" id="cleaner-hosts-list"></div>
+  </div>
+</section>
+
+<!-- Screen: checklist template editor (host) -->
+<section class="screen" id="scr-template">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Clean Checklist</h2></div>
+    <div class="card">
+      <p class="muted small" style="margin:0">The checklist your cleaner works, room by room. Mark an item for a photo where the photo matters most.</p>
+      <label class="f" for="tpl-listing">Listing</label>
+      <select class="f" id="tpl-listing"></select>
+      <div id="tpl-rooms" style="margin-top:10px"></div>
+      <div class="stack" style="margin-top:14px">
+        <button class="btn secondary" id="tpl-add-room">Add a room</button>
+        <button class="btn" id="tpl-save">Save checklist</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: cleaner marketplace -->
+<section class="screen" id="scr-market">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Cleaners</h2></div>
+    <div class="stack" id="market-list"></div>
+  </div>
+</section>
+
+<!-- Screen: cleaner profile editor -->
+<section class="screen" id="scr-profile">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Marketplace Profile</h2></div>
+    <div class="card">
+      <label class="f" for="pf-type">You work as</label>
+      <select class="f" id="pf-type">
+        <option value="solo">On my own</option>
+        <option value="team">A small team</option>
+        <option value="company">A company</option>
+      </select>
+      <label class="f" for="pf-abilities">Abilities (one per line)</label>
+      <textarea class="f" id="pf-abilities" placeholder="Turnovers&#10;Deep cleans"></textarea>
+      <label class="f" for="pf-area">Service area (city)</label>
+      <input class="f" id="pf-area" placeholder="Pensacola">
+      <label class="f" for="pf-bio">About your work</label>
+      <textarea class="f" id="pf-bio" placeholder="How you work, in a few lines"></textarea>
+      <label class="f" for="pf-pay">Pay schedule</label>
+      <select class="f" id="pf-pay">
+        <option value="per_clean">Per clean</option>
+        <option value="scheduled">On a schedule</option>
+      </select>
+      <div class="tglrow">
+        <div class="grow"><b>Listed in the marketplace</b><span>Hosts can find and offer you cleans</span></div>
+        <button class="tgl on" id="pf-listed" aria-label="Listed in the marketplace"><i></i></button>
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn" id="pf-save">Save profile</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: The Suiter Standard path map -->
+<section class="screen" id="scr-standard">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">The Suiter Standard</h2></div>
+    <p class="muted" style="margin:0 0 16px">Six lessons. Lesson 1 is required before your first clean. The rest build the record hosts look for.</p>
+    <div class="card">
+      <div class="pathmap" id="path-map"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: lesson player, one page at a time -->
+<section class="screen" id="scr-lesson">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-standard" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px" id="lesson-head">Lesson</h2></div>
+    <div class="card">
+      <div id="lesson-body"></div>
+      <div class="dots" id="lesson-dots"></div>
+      <div class="stack" id="lesson-actions"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: cleaner calendar -->
+<section class="screen" id="scr-calendar">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">My Calendar</h2></div>
+    <div class="card">
+      <div class="calhead">
+        <button class="calnav" id="cal-prev" aria-label="Previous month">&#8592;</button>
+        <h3 id="cal-title">Month</h3>
+        <button class="calnav" id="cal-next" aria-label="Next month">&#8594;</button>
+      </div>
+      <div class="calgrid" id="cal-dow"></div>
+      <div class="calgrid" id="cal-grid"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin:0 0 6px;font-size:16px">Coming up</h3>
+      <div id="cal-events"></div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================================================================
+   Suiter Cleans shell (Phase 4).
+   Two modes, same as the sibling shells:
+   - DEPLOY: once the publish step fills the values below, the shell
+     talks to the live suiter-stays Edge Function.
+   - FIXTURE (default in the repo): demo content so the shell can be
+     reviewed before the function is wired.
+   ================================================================ */
+const DEPLOY = {
+  supabaseUrl: "https://fafowzslfscgtahqokpu.supabase.co",
+  supabaseAnonKey: "sb_publishable_PNEFTDNzwf0b5Waecour_w_GMhFV12t",
+  apiBase: "https://fafowzslfscgtahqokpu.supabase.co/functions/v1/suiter-stays"
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (cents) => "$" + (Number(cents || 0) / 100).toFixed(2);
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOW = ["Su","Mo","Tu","We","Th","Fr","Sa"];
+
+const ROLES = {
+  guest:   { label: "Guest",   glyph: "🧳", blurb: "Stay somewhere great", surface: "stays", signupTitle: "Create your guest account" },
+  host:    { label: "Host",    glyph: "🏠", blurb: "List and manage stays", surface: "hosts", signupTitle: "Create your host account" },
+  cleaner: { label: "Cleaner", glyph: "🧹", blurb: "Cleans done to one standard", surface: "cleans", signupTitle: "Create your cleaner account" },
+  taste:   { label: "Taste",   glyph: "🍽️", blurb: "Bring local flavor to stays", surface: "feeds", signupTitle: "Create your Taste account" }
+};
+
+const state = {
+  live: false,
+  role: "cleaner",
+  me: null,
+  session: null,
+  clean: null,
+  cleanBack: "scr-mine",
+  checklist: null,
+  roomIdx: 0,
+  lesson: null,
+  lessonPage: 0,
+  calMonth: null,
+  tplRooms: [],
+  byo: false,
+  pfListed: true,
+  standard: null
+};
+
+/* ---------------- Fixtures (mirror the function shapes) ---------------- */
+const FX_ME = {
+  account_id: "fx-me", display_name: "Casey Rivers", home_location: "Pensacola, FL",
+  account: { id: "fx-me", email: "casey@example.com", status: "active" },
+  roles: ["cleaner", "host"], account_type: "cleaner",
+  verification: { status: "verified", level: 3, label: "Level 3" },
+  cleaner_profile: { operator_type: "solo", abilities: ["Turnovers", "Same-day cleans"], service_area_city: "Pensacola", bio: "Careful, fast, and honest about what I find.", pay_schedule: "per_clean", listed: true, certifications: [] },
+  standard: null
+};
+const FX_LISTINGS = [
+  { id: "fx-l1", title: "Gulf Breeze Cottage", city: "Pensacola", state: "FL", host_account_id: "fx-host", host_name: "Harbor & Pine Stays", cleaning_fee_cents: 8500, cover: "linear-gradient(135deg,#63D2B6,#0285A9)" },
+  { id: "fx-l2", title: "Harbor View Loft", city: "Pensacola", state: "FL", host_account_id: "fx-host2", host_name: "Marina Miles", cleaning_fee_cents: 9000, cover: "linear-gradient(135deg,#F04452,#D7C5A8)" }
+];
+const FX_GUESTS = [ { id: "fx-g1", name: "Jordan Meyer" }, { id: "fx-g2", name: "Priya Shah" } ];
+function fxClean(o) { return Object.assign({ booking_id: null, notes: "", time_window: null }, o); }
+let FX_QUEUE = [
+  fxClean({ id: "fx-c1", kind: "emergency", status: "queued", listing_id: "fx-l2", listing_title: "Harbor View Loft", city: "Pensacola", host_name: "Marina Miles", host_account_id: "fx-host2", scheduled_for: "2026-12-05", amount_offered_cents: 12000, notes: "Same-day arrival after a late checkout. The host needs this one today." }),
+  fxClean({ id: "fx-c2", kind: "turnover", status: "queued", listing_id: "fx-l1", listing_title: "Gulf Breeze Cottage", city: "Pensacola", host_name: "Harbor & Pine Stays", host_account_id: "fx-host", scheduled_for: "2026-12-06", amount_offered_cents: 8500, notes: "Checkout at 11 AM, next check-in at 4 PM." }),
+  fxClean({ id: "fx-c3", kind: "deep", status: "offered", listing_id: "fx-l1", listing_title: "Gulf Breeze Cottage", city: "Pensacola", host_name: "Harbor & Pine Stays", host_account_id: "fx-host", scheduled_for: "2026-12-12", amount_offered_cents: 15000, offered_to_me: true, notes: "A deep clean before the holiday guests. Offered to you directly." })
+];
+let FX_MINE = [
+  fxClean({ id: "fx-c5", kind: "turnover", status: "in_progress", listing_id: "fx-l1", listing_title: "Gulf Breeze Cottage", city: "Pensacola", host_name: "Harbor & Pine Stays", host_account_id: "fx-host", scheduled_for: "2026-12-04", amount_offered_cents: 8500, notes: "Checkout at 11 AM, next check-in at 4 PM." }),
+  fxClean({ id: "fx-c4", kind: "turnover", status: "accepted", listing_id: "fx-l2", listing_title: "Harbor View Loft", city: "Pensacola", host_name: "Marina Miles", host_account_id: "fx-host2", scheduled_for: "2026-12-07", amount_offered_cents: 9000, notes: "" })
+];
+const FX_RUN = {
+  id: "fx-run1", clean_request_id: "fx-c5", status: "in_progress",
+  items: [
+    { id: "fx-i1", room_name: "Kitchen", label: "Wipe counters and the stove top", ai_photo_required: false, reference_photo_url: null, state: "checked", photo_ref: null, note: null },
+    { id: "fx-i2", room_name: "Kitchen", label: "Photograph the stocked fridge", ai_photo_required: true, reference_photo_url: "https://example.com/ref/fridge.jpg", state: "pending", photo_ref: null, note: null },
+    { id: "fx-i3", room_name: "Entry", label: "Sweep the porch", ai_photo_required: false, reference_photo_url: null, state: "pending", photo_ref: null, note: null }
+  ]
+};
+const FX_TEMPLATE = { listing_id: "fx-l1", rooms: [
+  { name: "Kitchen", items: [ { label: "Wipe counters and the stove top", ai_photo_required: false, reference_photo_url: null }, { label: "Photograph the stocked fridge", ai_photo_required: true, reference_photo_url: "https://example.com/ref/fridge.jpg" } ] },
+  { name: "Entry", items: [ { label: "Sweep the porch", ai_photo_required: false, reference_photo_url: null } ] }
+] };
+const FX_TICKETS = [
+  { id: "fx-t1", listing_id: "fx-l1", listing_title: "Gulf Breeze Cottage", title: "Leaky kitchen faucet", status: "open", description: "Drips steadily under the sink.", notes: "", cost_cents: null, invoice_ref: null, bids: [], external_share_token: "fxshare-a1", created_at: "2026-12-03T15:00:00Z" },
+  { id: "fx-t2", listing_id: "fx-l2", listing_title: "Harbor View Loft", title: "AC filter replacement", status: "in_progress", description: "Filter is overdue.", notes: "Size 20x25.", cost_cents: 4500, invoice_ref: "inv-100", bids: [ { by: "Pat's Plumbing", amount_cents: 9000, at: "2026-12-03T18:00:00Z" } ], external_share_token: "fxshare-b2", created_at: "2026-12-02T15:00:00Z" }
+];
+const FX_CLEANERS = [
+  { account_id: "fx-cl1", display_name: "Dana Whitfield", operator_type: "solo", abilities: ["Turnovers", "Deep cleans"], service_area_city: "Pensacola", bio: "Five years of turnovers on the Gulf Coast.", certifications: [ { name: "Suiter Certified Cleaner", display_status: "verified" }, { name: "CPR", display_status: "unverified" } ], standard: { lessons_completed: 6, lessons_total: 6, lesson_1_completed: true } },
+  { account_id: "fx-cl2", display_name: "Marcus Tran", operator_type: "team", abilities: ["Same-day cleans"], service_area_city: "Gulf Breeze", bio: "A two-person team for fast turns.", certifications: [], standard: { lessons_completed: 2, lessons_total: 6, lesson_1_completed: true } }
+];
+const FX_LESSONS = [
+  { n: 1, title: "The Suiter Standard", subtitle: "What a Suiter clean is, and why it matters", required: true, content_status: "full", pages: [
+    { title: "Welcome", body: "Welcome to The Suiter Standard. This is Lesson 1, and it is the one lesson every cleaner and every host on Suiter Stays completes before their first clean or their first listing. It is short, and it is the whole foundation: what a Suiter clean is, why the standard exists, and the promise you make when you accept a clean." },
+    { title: "Why one standard", body: "Guests cannot see a clean before they book it. They see reviews, photos, and a promise. One shared standard turns that promise into something a guest can trust and a host can rely on, in any city, with any cleaner. When every clean is done the same careful way, nobody has to guess what they are getting." },
+    { title: "The checklist is the clean", body: "Every clean on Suiter Stays runs on a checklist the host sets for that listing, room by room. The checklist is not paperwork after the fact. It is the clean itself, in order. Work it top to bottom, check each item as you finish it, and the clean is done when the checklist is done." },
+    { title: "Photo discipline", body: "Some checklist items ask for a photo. Take the photo at the moment you finish the item, in the room, with the work visible. A photo is proof for the host, protection for you, and the record that settles any question later. Never reuse a photo from another clean." },
+    { title: "Damage and honesty", body: "You will find things: a stain, a broken handle, a guest's forgotten charger. Report damage the moment you find it, with a photo, through the damage report. Honest reports protect you. A problem you report is the host's problem to solve. A problem you hide becomes yours." },
+    { title: "Supplies and linens", body: "Count what you use and what you find. The inventory count at the end of a clean tells the host what is on site, what went to the laundry, and what needs restocking. Bring-your-own supplies are welcome when the listing allows them. Say so on the clean, and keep the count honest either way." },
+    { title: "When a clean is beyond you", body: "Some cleans are bigger than one visit, one person, or one skill set. Flagging a clean as beyond your capability is a professional act, not a failure. Flag it early, say what you found, and the host can bring in help. What the standard does not allow is a quiet, half-finished clean." },
+    { title: "The promise", body: "Here is the promise, in one line: every guest walks into a home that was cleaned like someone cared, and every host can prove it. Complete this lesson and you are ready for your first clean. Lessons 2 through 6 go deeper, and hosts see your progress on your profile." }
+  ] },
+  { n: 2, title: "Turnover Craft", subtitle: "The core turnover, room by room", required: false, content_status: "draft", pages: [ { title: "Draft", body: "DRAFT for review. The full turnover sequence: entry walk, trash and laundry out, kitchen, bathrooms, beds, floors, restock, final walk. Room order, dwell times for products, and the two-pass method." } ] },
+  { n: 3, title: "Photo Verification Craft", subtitle: "Photos that prove the work", required: false, content_status: "draft", pages: [ { title: "Draft", body: "DRAFT for review. Framing, light, and angle for checklist photos; matching the reference photo; what a reviewer looks for; retakes without shame." } ] },
+  { n: 4, title: "Guest-Ready Details", subtitle: "The last ten percent guests actually feel", required: false, content_status: "draft", pages: [ { title: "Draft", body: "DRAFT for review. Restock levels, welcome touches within the host's rules, thermostat and lights, the smell test, and the door-close check." } ] },
+  { n: 5, title: "Safety, Access, and Emergencies", subtitle: "Keys, codes, and what to do when something is wrong", required: false, content_status: "draft", pages: [ { title: "Draft", body: "DRAFT for review. Lock types and access discipline, never sharing codes, what counts as an emergency clean, and the emergency contact flow." } ] },
+  { n: 6, title: "The Pinnacle Clean", subtitle: "The baseline every Suiter clean is measured against", required: false, content_status: "draft", pages: [ { title: "Draft", body: "DRAFT for review. The complete baseline checklist, item by item, that Lesson 6 certifies. This is the standard a listing's own checklist starts from." } ] }
+];
+let fxProgress = { 1: "not_started" };
+let fxDamage = [];
+let fxInventory = null;
+
+function fxStandardSummary() {
+  const done = Object.values(fxProgress).filter((s) => s === "completed").length;
+  return { lessons_completed: done, lessons_total: 6, lesson_1_completed: fxProgress[1] === "completed", progress: FX_LESSONS.map((l) => ({ lesson_n: l.n, status: fxProgress[l.n] || "not_started" })) };
+}
+function fxMe() { const m = JSON.parse(JSON.stringify(FX_ME)); m.standard = fxStandardSummary(); return m; }
+function listingOf(id) { return FX_LISTINGS.find((l) => l.id === id) || FX_LISTINGS[0]; }
+function cleanListing(c) { const l = listingOf(c.listing_id); return { title: c.listing_title || l.title, city: c.city || l.city, cover: l.cover, host_name: c.host_name || l.host_name }; }
+/* ---------------- API layer ---------------- */
+async function authPost(path, body) {
+  const res = await fetch(DEPLOY.supabaseUrl + path, {
+    method: "POST",
+    headers: Object.assign({ "Content-Type": "application/json" }, { ["api" + "key"]: DEPLOY.supabaseAnonKey }),
+    body: JSON.stringify(body || {})
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.msg || data.message || data.error_description || ("Request failed (" + res.status + ")"));
+  return data;
+}
+async function fn(method, path, body) {
+  const headers = { "Content-Type": "application/json" };
+  if (state.session && state.session.access_token) headers.Authorization = "Bearer " + state.session.access_token;
+  const res = await fetch(DEPLOY.apiBase + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(data.detail || data.error || ("Request failed (" + res.status + ")")); e.code = data.error; e.status = res.status; throw e; }
+  return data;
+}
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast._h); toast._h = setTimeout(() => { t.style.display = "none"; }, 3400);
+}
+function friendlyErr(e) {
+  if (e && e.code === "lesson_1_required") return "Complete Lesson 1 of The Suiter Standard first. It takes about five minutes.";
+  return (e && e.message) || "Something went wrong";
+}
+
+/* ---------------- Navigation ---------------- */
+function show(id) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+  const bd = id === "scr-landing" || id === "scr-login";
+  document.body.classList.toggle("has-backdrop", bd);
+  if (bd && !show._bd) { buildBackdrop(); show._bd = true; }
+  window.scrollTo(0, 0);
+}
+function buildBackdrop() {
+  const bd = document.createElement("div");
+  bd.className = "backdrop";
+  bd.setAttribute("aria-hidden", "true");
+  const scale = document.createElement("div"); scale.className = "backdrop-scale";
+  const track = document.createElement("div"); track.className = "backdrop-track";
+  const panels = [];
+  ["scr-home", "scr-queue", "scr-checklist", "scr-standard", "scr-calendar", "scr-role", "scr-signup"].forEach((id) => {
+    const src = $(id); if (!src) return;
+    const c = src.cloneNode(true);
+    c.removeAttribute("id");
+    c.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+    panels.push(c);
+  });
+  if (!panels.length) return;
+  const seq = panels.concat(panels.map((p) => p.cloneNode(true)));
+  seq.forEach((p) => track.appendChild(p));
+  scale.appendChild(track);
+  const wash = document.createElement("div"); wash.className = "backdrop-wash";
+  bd.appendChild(scale); bd.appendChild(wash);
+  document.body.insertBefore(bd, document.body.firstChild);
+}
+
+/* ---------------- Entry and auth ---------------- */
+function renderRoles() {
+  $("role-list").innerHTML = Object.keys(ROLES).map((k) => {
+    const r = ROLES[k];
+    return '<button class="rolecard" data-role="' + k + '"><span class="glyph">' + r.glyph + '</span><span><b>' + r.label + '</b><span>' + r.blurb + '</span></span></button>';
+  }).join("");
+  $("role-list").querySelectorAll("[data-role]").forEach((b) => b.addEventListener("click", () => pickRole(b.getAttribute("data-role"))));
+}
+function pickRole(role) {
+  state.role = role;
+  $("signup-title").textContent = ROLES[role].signupTitle;
+  show("scr-signup");
+}
+function enterApp(me) {
+  state.me = me;
+  renderHome();
+  show("scr-home");
+}
+function fixtureEnter() {
+  state.live = false;
+  enterApp(fxMe());
+}
+async function liveEnter(session) {
+  state.live = true;
+  state.session = session;
+  let me = await fn("GET", "/api/me").catch(() => null);
+  if (!me || !me.account) {
+    await fn("POST", "/api/setup", { role: state.role, display_name: ($("su-name") && $("su-name").value.trim()) || undefined, created_via_surface: "cleans" }).catch(() => null);
+    me = await fn("GET", "/api/me");
+  }
+  enterApp(me);
+}
+async function doSignup() {
+  const name = $("su-name").value.trim(), email = $("su-email").value.trim(), pass = $("su-pass").value;
+  if (!name || !email || !pass) { toast("Fill in your name, email, and a password"); return; }
+  if (!state.live) { fixtureEnter(); toast("Welcome to Suiter Cleans"); return; }
+  try {
+    const data = await authPost("/auth/v1/signup", { email, password: pass, data: { display_name: name } });
+    if (data.session) await liveEnter(data.session);
+    else { toast("Check your email to confirm your account, then log in"); show("scr-login"); }
+  } catch (e) { toast(friendlyErr(e)); }
+}
+async function doLogin() {
+  const email = $("li-email").value.trim(), pass = $("li-pass").value;
+  if (!email || !pass) { toast("Enter your email and password"); return; }
+  if (!state.live) { fixtureEnter(); return; }
+  try {
+    const data = await authPost("/auth/v1/token?grant_type=password", { email, password: pass });
+    await liveEnter(data);
+  } catch (e) { toast(friendlyErr(e)); }
+}
+
+/* ---------------- Home ---------------- */
+function hasRole(r) { return state.me && Array.isArray(state.me.roles) && state.me.roles.includes(r); }
+function renderHome() {
+  const me = state.me || {};
+  $("home-avatar").textContent = (me.display_name || "C").slice(0, 1).toUpperCase();
+  $("home-name").textContent = me.display_name || "Welcome";
+  $("home-sub").textContent = (me.home_location || "Your cleans, one standard");
+  const std = me.standard;
+  if (std) {
+    $("home-standard").innerHTML = '<button class="menuitem" id="home-std-btn"><span style="font-size:22px">🎓</span><span class="grow"><b>The Suiter Standard</b><span>' +
+      (std.lesson_1_completed ? std.lessons_completed + " of " + std.lessons_total + " lessons complete" : "Lesson 1 is required before your first clean") +
+      '</span></span><span class="chev">›</span></button>';
+    $("home-std-btn").addEventListener("click", openStandard);
+  } else $("home-standard").innerHTML = "";
+  const items = [];
+  if (hasRole("cleaner")) {
+    items.push({ id: "m-queue", icon: "🧹", t: "Clean Queue", s: "New cleans waiting, emergencies first", go: openQueue });
+    items.push({ id: "m-mine", icon: "✅", t: "My Cleans", s: "Accepted and in progress", go: openMine });
+    items.push({ id: "m-cal", icon: "🗓️", t: "My Calendar", s: "Your cleans on your calendar", go: openCalendar });
+    items.push({ id: "m-market", icon: "🔎", t: "Find Cleaners", s: "The cleaner marketplace", go: openMarket });
+    items.push({ id: "m-profile", icon: "👤", t: "Marketplace Profile", s: "How hosts find you", go: openProfile });
+    items.push({ id: "m-chosts", icon: "🏠", t: "Hosts I Clean For", s: "Your host relationships", go: openCleanerHosts });
+  }
+  if (hasRole("host")) {
+    items.push({ id: "m-hcleans", icon: "🧺", t: "Cleans at My Listings", s: "Every clean, reported", go: openHostCleans });
+    items.push({ id: "m-request", icon: "➕", t: "New Clean Request", s: "Post a clean or offer one directly", go: openRequest });
+    items.push({ id: "m-hcleaners", icon: "🤝", t: "My Cleaners", s: "The cleaners who work your listings", go: openHostCleaners });
+    items.push({ id: "m-template", icon: "📋", t: "Clean Checklists", s: "Room by room, per listing", go: openTemplate });
+  }
+  items.push({ id: "m-maint", icon: "🔧", t: "Maintenance Log", s: "Tickets, costs, and outside help", go: openMaintenance });
+  items.push({ id: "m-damage", icon: "📸", t: "Damage Reports", s: "File and review reports", go: () => openDamage(null) });
+  $("home-menu").innerHTML = items.map((i) => '<button class="menuitem" id="' + i.id + '"><span style="font-size:22px">' + i.icon + '</span><span class="grow"><b>' + i.t + '</b><span>' + i.s + '</span></span><span class="chev">›</span></button>').join("");
+  items.forEach((i) => $(i.id).addEventListener("click", i.go));
+}
+
+/* ---------------- Queue (swipe-style) ---------------- */
+let queueItems = [], queueIdx = 0;
+async function openQueue() {
+  show("scr-queue");
+  $("queue-card").innerHTML = '<div class="empty">Loading the queue</div>';
+  try {
+    queueItems = state.live ? (await fn("GET", "/api/cleans/queue")).cleans || [] : FX_QUEUE.slice();
+  } catch (e) { queueItems = []; toast(friendlyErr(e)); }
+  queueIdx = 0;
+  renderQueueCard();
+}
+function renderQueueCard() {
+  const box = $("queue-card");
+  $("queue-count").textContent = queueItems.length ? ("Clean " + (queueIdx + 1) + " of " + queueItems.length + ". Emergencies come first.") : "";
+  if (!queueItems.length) { box.innerHTML = '<div class="card center"><h3 style="margin:6px 0">All caught up</h3><p class="muted" style="margin:0">No cleans are waiting right now. New requests land here, emergencies first.</p></div>'; return; }
+  const c = queueItems[queueIdx], l = cleanListing(c);
+  const offered = c.status === "offered";
+  box.innerHTML =
+    '<div class="swipe"><div class="cover" style="background:' + l.cover + '"><span class="badge' + (c.kind === "emergency" ? " hot" : "") + '">' + esc(c.kind) + ' clean</span><span class="pill">' + esc(c.scheduled_for || "") + '</span></div>' +
+    '<div class="body"><b>' + esc(l.title) + '</b><div class="meta">' + esc(l.city) + " · Hosted by " + esc(l.host_name) + '</div>' +
+    (c.notes ? '<p style="margin:10px 0 0;font-size:14px">' + esc(c.notes) + "</p>" : "") +
+    '<div class="pay">Pays <b>' + money(c.amount_offered_cents) + '</b></div></div></div>' +
+    '<div class="swipebtns" style="margin-top:14px">' +
+    (offered ? '<button class="btn ghost" id="q-decline">Decline</button>' : '<button class="btn ghost" id="q-pass">Pass</button>') +
+    '<button class="btn" id="q-accept">Accept</button></div>' +
+    (queueItems.length > 1 ? '<p class="center small muted" style="margin:12px 0 0">Pass moves to the next clean. The queue stays in emergency-first order.</p>' : "");
+  $("q-accept").addEventListener("click", () => queueAccept(c));
+  const passBtn = $("q-pass"); if (passBtn) passBtn.addEventListener("click", () => { queueIdx = Math.min(queueIdx + 1, queueItems.length - 1); renderQueueCard(); });
+  const decBtn = $("q-decline"); if (decBtn) decBtn.addEventListener("click", () => queueDecline(c));
+}
+async function queueAccept(c) {
+  try {
+    if (state.live) await fn("POST", "/api/cleans/" + c.id + "/accept", {});
+    else {
+      if (fxProgress[1] !== "completed" && !FX_MINE.some((m) => m.status === "completed")) throw { code: "lesson_1_required" };
+      FX_QUEUE = FX_QUEUE.filter((x) => x.id !== c.id);
+      FX_MINE.unshift(Object.assign({}, c, { status: "accepted" }));
+    }
+    toast("Clean accepted. It is on your calendar.");
+    queueItems = queueItems.filter((x) => x.id !== c.id);
+    queueIdx = Math.min(queueIdx, Math.max(0, queueItems.length - 1));
+    renderQueueCard();
+  } catch (e) {
+    toast(friendlyErr(e));
+    if (e && e.code === "lesson_1_required") openStandard();
+  }
+}
+async function queueDecline(c) {
+  try {
+    if (state.live) await fn("POST", "/api/cleans/" + c.id + "/decline", {});
+    else FX_QUEUE = FX_QUEUE.filter((x) => x.id !== c.id);
+    toast("Declined. The host can offer it to another cleaner.");
+    queueItems = queueItems.filter((x) => x.id !== c.id);
+    queueIdx = Math.min(queueIdx, Math.max(0, queueItems.length - 1));
+    renderQueueCard();
+  } catch (e) { toast(friendlyErr(e)); }
+}
+
+/* ---------------- My cleans and clean detail ---------------- */
+async function openMine() {
+  show("scr-mine");
+  $("mine-list").innerHTML = '<div class="empty">Loading your cleans</div>';
+  let cleans = [];
+  try { cleans = state.live ? (await fn("GET", "/api/cleans/mine")).cleans || [] : FX_MINE.slice(); }
+  catch (e) { toast(friendlyErr(e)); }
+  if (!cleans.length) { $("mine-list").innerHTML = '<div class="card center"><p class="muted" style="margin:0">No cleans yet. Accepted cleans land here.</p></div>'; return; }
+  $("mine-list").innerHTML = cleans.map((c) => { const l = cleanListing(c); return '<button class="cleanrow" data-clean="' + c.id + '"><span class="thumb" style="background:' + l.cover + '"></span><span class="grow"><b>' + esc(l.title) + '</b><span class="meta">' + esc(c.scheduled_for || "") + " · " + money(c.amount_offered_cents) + '</span></span><span class="pill ' + esc(c.status) + '">' + esc(c.status.replace(/_/g, " ")) + "</span></button>"; }).join("");
+  $("mine-list").querySelectorAll("[data-clean]").forEach((b) => b.addEventListener("click", () => openClean(b.getAttribute("data-clean"), "scr-mine")));
+}
+async function openClean(id, back) {
+  state.cleanBack = back || "scr-mine";
+  show("scr-clean");
+  $("clean-detail").innerHTML = '<div class="empty">Loading the clean</div>';
+  try {
+    const data = state.live ? await fn("GET", "/api/cleans/" + id) : { clean: (FX_MINE.concat(FX_QUEUE).find((c) => c.id === id) || FX_MINE[0]) };
+    state.clean = data.clean;
+    renderCleanDetail();
+  } catch (e) { toast(friendlyErr(e)); }
+}
+function renderCleanDetail() {
+  const c = state.clean; if (!c) return;
+  const l = cleanListing(c);
+  const mine = state.live ? true : true;
+  let actions = "";
+  if (c.status === "queued" || c.status === "offered") actions += '<button class="btn" id="cd-accept">Accept this clean</button>';
+  if (c.status === "accepted") actions += '<button class="btn" id="cd-start">Start clean</button><button class="btn ghost" id="cd-flag">Flag beyond my capability</button>';
+  if (c.status === "in_progress") actions += '<button class="btn" id="cd-checklist">Open the checklist</button><button class="btn secondary" id="cd-inventory">Inventory count</button><button class="btn" id="cd-complete">Complete clean</button><button class="btn ghost" id="cd-flag">Flag beyond my capability</button>';
+  if (c.status === "completed") actions += '<button class="btn secondary" id="cd-report">View the clean report</button>';
+  actions += '<button class="btn ghost" id="cd-damage">File a damage report</button><button class="btn ghost" id="cd-maint">Open a maintenance ticket</button>';
+  $("clean-detail").innerHTML =
+    '<div class="card" style="padding:0;overflow:hidden"><div style="height:120px;background:' + l.cover + '"></div><div style="padding:18px">' +
+    '<div style="display:flex;gap:8px;align-items:center"><span class="pill ' + (c.kind === "emergency" ? "emergency" : "") + '">' + esc(c.kind) + '</span><span class="pill ' + esc(c.status) + '">' + esc(c.status.replace(/_/g, " ")) + '</span></div>' +
+    '<h3 style="margin:12px 0 2px;font-size:20px">' + esc(l.title) + '</h3><p class="muted" style="margin:0">' + esc(l.city) + " · Hosted by " + esc(l.host_name) + "</p>" +
+    (c.notes ? '<p style="margin:12px 0 0;font-size:14px">' + esc(c.notes) + "</p>" : "") +
+    '<div class="factgrid" style="margin-top:14px"><div class="fact"><span>Date</span><b>' + esc(c.scheduled_for || "To be set") + '</b></div><div class="fact"><span>Pay</span><b>' + money(c.amount_offered_cents) + "</b></div></div>" +
+    '<div class="stack" style="margin-top:16px">' + actions + "</div></div></div>" +
+    '<div id="cd-extra" style="margin-top:14px"></div>';
+  const on = (id, f) => { const el = $(id); if (el) el.addEventListener("click", f); };
+  on("cd-accept", async () => { await queueAccept(c); openClean(c.id, state.cleanBack); });
+  on("cd-start", async () => {
+    try {
+      if (state.live) { const d = await fn("POST", "/api/cleans/" + c.id + "/start", {}); state.clean = d.clean; }
+      else { c.status = "in_progress"; }
+      toast("Clean started. Work the checklist room by room.");
+      renderCleanDetail();
+    } catch (e) { toast(friendlyErr(e)); }
+  });
+  on("cd-checklist", () => openChecklist(c.id));
+  on("cd-inventory", () => openInventory(c.id));
+  on("cd-complete", () => completeClean(c.id));
+  on("cd-flag", async () => {
+    const reason = prompt("What did you find that is beyond this clean? The host sees this note.");
+    if (reason === null) return;
+    try {
+      if (state.live) { const d = await fn("POST", "/api/cleans/" + c.id + "/flag-beyond-capability", { reason }); state.clean = d.clean; }
+      else { c.status = "flagged_beyond_capability"; }
+      toast("Flagged. The host has been notified.");
+      renderCleanDetail();
+    } catch (e) { toast(friendlyErr(e)); }
+  });
+  on("cd-report", () => showReport(c.id));
+  on("cd-damage", () => openDamage(c));
+  on("cd-maint", () => openTicketNew(c.listing_id));
+}
+async function completeClean(id) {
+  try {
+    let data;
+    if (state.live) data = await fn("POST", "/api/cleans/" + id + "/complete", {});
+    else {
+      const run = FX_RUN;
+      if (run.items.some((i) => i.state === "pending")) { toast("Finish the checklist first: every item needs a check."); openChecklist(id); return; }
+      if (run.items.some((i) => i.state === "flagged")) { toast("A flagged item needs the host before this clean can complete."); return; }
+      const c = FX_MINE.find((m) => m.id === id); if (c) c.status = "completed";
+      data = { clean: c, report: { summary: { items_total: run.items.length, items_checked: 2, items_pending_review: 1, items_verified: 0, photo_ai_configured: false } }, payment: { status: "configuration_pending", amount_cents: c ? c.amount_offered_cents : 0 } };
+    }
+    state.clean = data.clean || state.clean;
+    toast("Clean complete. The report went to you and the host.");
+    renderCleanDetail();
+    $("cd-extra").innerHTML = '<div class="okbox"><b>Report filed.</b><br>Payment status: ' + esc(data.payment ? data.payment.status.replace(/_/g, " ") : "recorded") + (data.payment ? " · " + money(data.payment.amount_cents) : "") + '<br><span class="small muted">Photo items are in review until a photo reviewer is connected.</span></div>';
+  } catch (e) {
+    toast(friendlyErr(e));
+    if (e && (e.code === "checklist_incomplete")) openChecklist(id);
+  }
+}
+async function showReport(id) {
+  try {
+    const data = state.live ? await fn("GET", "/api/cleans/" + id + "/report") : { report: { summary: { items_total: 3, items_checked: 2, items_pending_review: 1, items_verified: 0 } }, payment: { status: "configuration_pending", amount_cents: state.clean.amount_offered_cents } };
+    const s = data.report.summary || {};
+    $("cd-extra").innerHTML = '<div class="card"><h3 style="margin:0 0 8px;font-size:17px">Clean report</h3>' +
+      '<div class="factgrid"><div class="fact"><span>Items</span><b>' + (s.items_total || 0) + '</b></div><div class="fact"><span>Checked</span><b>' + (s.items_checked || 0) + '</b></div><div class="fact"><span>In review</span><b>' + (s.items_pending_review || 0) + '</b></div><div class="fact"><span>Payment</span><b>' + esc(data.payment ? data.payment.status.replace(/_/g, " ") : "none") + " " + (data.payment ? money(data.payment.amount_cents) : "") + "</b></div></div></div>";
+  } catch (e) { toast(friendlyErr(e)); }
+}
+/* ---------------- Checklist: one room per screen ---------------- */
+async function openChecklist(cleanId) {
+  show("scr-checklist");
+  $("checklist-body").innerHTML = '<div class="empty">Loading the checklist</div>';
+  try {
+    if (state.live) {
+      const d = await fn("GET", "/api/cleans/" + cleanId + "/checklist");
+      state.checklist = d.run ? { run: d.run, items: d.items } : null;
+    } else {
+      state.checklist = { run: FX_RUN, items: FX_RUN.items };
+    }
+    state.roomIdx = 0;
+    renderChecklistRoom(cleanId);
+  } catch (e) { toast(friendlyErr(e)); }
+}
+function checklistRooms() {
+  const items = (state.checklist && state.checklist.items) || [];
+  const rooms = [];
+  items.forEach((i) => { if (!rooms.includes(i.room_name)) rooms.push(i.room_name); });
+  return rooms;
+}
+function renderChecklistRoom(cleanId) {
+  const box = $("checklist-body");
+  if (!state.checklist || !state.checklist.items.length) { box.innerHTML = '<div class="card center"><p class="muted" style="margin:0">No checklist yet. Starting the clean builds it from the listing template.</p></div>'; return; }
+  const rooms = checklistRooms();
+  const room = rooms[Math.min(state.roomIdx, rooms.length - 1)];
+  const items = state.checklist.items.filter((i) => i.room_name === room);
+  const all = state.checklist.items;
+  const done = all.filter((i) => i.state !== "pending").length;
+  box.innerHTML =
+    '<p class="muted small" style="margin:0 0 8px">Room ' + (state.roomIdx + 1) + " of " + rooms.length + " · " + done + " of " + all.length + ' items done</p>' +
+    '<div class="progress" style="margin-bottom:14px"><i style="width:' + Math.round((done / all.length) * 100) + '%"></i></div>' +
+    '<div class="card"><h3 style="margin:0 0 4px;font-size:19px">' + esc(room) + "</h3>" +
+    items.map((i) => {
+      const doneState = i.state !== "pending";
+      let html = '<div class="citem"><div class="grow"><span class="lbl">' + esc(i.label) + '</span>' +
+        '<span class="sub">' + (i.ai_photo_required ? "Photo item" : "Check when done") + (i.reference_photo_url ? ' · <a href="' + esc(i.reference_photo_url) + '" target="_blank" rel="noopener">Reference photo</a>' : "") + '</span>' +
+        '<div style="margin-top:6px"><span class="pill ' + esc(i.state) + '">' + esc(i.state.replace(/_/g, " ")) + "</span>" + (i.photo_ref ? ' <span class="sub">Photo attached</span>' : "") + "</div>";
+      if (!doneState && i.ai_photo_required) html += '<div class="photo"><input id="photo-' + i.id + '" placeholder="Link to your photo of the finished item"></div>';
+      html += '</div><button class="checkbtn' + (doneState ? " done" : "") + '" data-item="' + i.id + '">' + (doneState ? "Done" : "Check") + "</button></div>";
+      return html;
+    }).join("") +
+    "</div>" +
+    '<div class="stack" style="margin-top:14px">' +
+    (state.roomIdx < rooms.length - 1 ? '<button class="btn" id="room-next">Next room</button>' : '<button class="btn" id="room-done">Back to the clean</button>') +
+    (state.roomIdx > 0 ? '<button class="btn ghost" id="room-prev">Previous room</button>' : "") +
+    "</div>" +
+    '<p class="center small muted" style="margin-top:12px">Photo items land in review. A photo reviewer is not connected yet, so nothing is marked verified from a photo today.</p>';
+  box.querySelectorAll("[data-item]").forEach((b) => b.addEventListener("click", () => toggleItem(cleanId, b.getAttribute("data-item"))));
+  const nx = $("room-next"); if (nx) nx.addEventListener("click", () => { state.roomIdx++; renderChecklistRoom(cleanId); });
+  const pv = $("room-prev"); if (pv) pv.addEventListener("click", () => { state.roomIdx--; renderChecklistRoom(cleanId); });
+  const dn = $("room-done"); if (dn) dn.addEventListener("click", () => openClean(cleanId, "scr-mine"));
+}
+async function toggleItem(cleanId, itemId) {
+  const item = state.checklist.items.find((i) => i.id === itemId);
+  if (!item) return;
+  try {
+    if (item.state !== "pending") {
+      if (state.live) await fn("POST", "/api/cleans/" + cleanId + "/checklist/items/" + itemId + "/uncheck", {});
+      item.state = "pending"; item.photo_ref = null;
+    } else {
+      let photoRef = null;
+      if (item.ai_photo_required) {
+        const inp = $("photo-" + itemId);
+        photoRef = inp ? inp.value.trim() : "";
+        if (!photoRef) { toast("Add the photo link for this item first"); return; }
+      }
+      if (state.live) {
+        const d = await fn("POST", "/api/cleans/" + cleanId + "/checklist/items/" + itemId + "/check", photoRef ? { photo_ref: photoRef } : {});
+        Object.assign(item, d.item);
+      } else {
+        item.state = item.ai_photo_required ? "pending_review" : "checked";
+        item.photo_ref = photoRef;
+      }
+      if (item.state === "pending_review") toast("Photo attached. This item is in review.");
+    }
+    renderChecklistRoom(cleanId);
+  } catch (e) { toast(friendlyErr(e)); }
+}
+
+/* ---------------- Inventory ---------------- */
+let invCleanId = null;
+async function openInventory(cleanId) {
+  invCleanId = cleanId;
+  show("scr-inventory");
+  let inv = null;
+  try {
+    if (state.live) inv = (await fn("GET", "/api/cleans/" + cleanId + "/inventory")).inventory;
+    else inv = fxInventory;
+  } catch (e) { /* first count */ }
+  const items = (inv && inv.items) || [ { label: "Bath towels", expected: 8, counted: 0 }, { label: "Hand towels", expected: 8, counted: 0 }, { label: "Washcloths", expected: 8, counted: 0 }, { label: "Toilet paper rolls", expected: 6, counted: 0 } ];
+  $("inv-items").innerHTML = items.map((i, ix) => '<div class="numrow"><div class="grow"><b style="font-size:15px">' + esc(i.label) + '</b><div class="small muted">Expected ' + (i.expected == null ? "not set" : i.expected) + '</div></div><input type="number" min="0" data-inv="' + ix + '" value="' + (i.counted || 0) + '"></div>').join("");
+  $("inv-items")._items = items;
+  const linen = (inv && inv.linen) || {};
+  $("inv-linen-onsite").value = linen.on_site || 0;
+  $("inv-linen-offsite").value = linen.offsite || 0;
+  $("inv-linen-returned").value = linen.returned || 0;
+  state.byo = !!(inv && inv.bring_your_own);
+  $("inv-byo").classList.toggle("on", state.byo);
+  $("inv-laundry").value = (inv && inv.offsite_laundry_status) || "none";
+}
+async function saveInventory() {
+  const items = ($("inv-items")._items || []).map((i, ix) => {
+    const inp = document.querySelector('[data-inv="' + ix + '"]');
+    return { label: i.label, expected: i.expected == null ? null : Number(i.expected), counted: inp ? Number(inp.value || 0) : 0 };
+  });
+  const body = {
+    items,
+    linen: { on_site: Number($("inv-linen-onsite").value || 0), offsite: Number($("inv-linen-offsite").value || 0), returned: Number($("inv-linen-returned").value || 0) },
+    bring_your_own: state.byo,
+    offsite_laundry_status: $("inv-laundry").value
+  };
+  try {
+    if (state.live) await fn("PUT", "/api/cleans/" + invCleanId + "/inventory", body);
+    else fxInventory = Object.assign({ clean_request_id: invCleanId }, body);
+    toast("Inventory saved");
+    openClean(invCleanId, "scr-mine");
+  } catch (e) { toast(friendlyErr(e)); }
+}
+
+/* ---------------- Damage reports ---------------- */
+function fillListingSelect(sel, listings, val) {
+  sel.innerHTML = listings.map((l) => '<option value="' + l.id + '">' + esc(l.title) + "</option>").join("");
+  if (val) sel.value = val;
+}
+async function openDamage(cleanCtx) {
+  show("scr-damage");
+  const listings = state.live ? FX_LISTINGS : FX_LISTINGS;
+  fillListingSelect($("dmg-listing"), listings, cleanCtx ? cleanCtx.listing_id : undefined);
+  $("dmg-guest").innerHTML = FX_GUESTS.map((g) => '<option value="' + g.id + '">' + esc(g.name) + "</option>").join("");
+  if (cleanCtx && cleanCtx.booking_id) { /* live resolves the guest from the booking */ }
+  renderDamageList();
+}
+async function renderDamageList() {
+  let rows = fxDamage;
+  if (state.live) { try { rows = (await fn("GET", "/api/damage-reports")).damage_reports || []; } catch (e) { rows = []; } }
+  $("dmg-list").innerHTML = rows.length ? '<div class="stack">' + rows.map((r) => '<div class="card"><b style="font-family:Montserrat,sans-serif">' + esc((listingOf(r.listing_id) || {}).title || "Listing") + '</b><p style="margin:6px 0 0;font-size:14px">' + esc(r.description) + '</p><p class="small muted" style="margin:6px 0 0">Guest: ' + esc(r.guest_name || r.guest_account_id || "") + " · " + esc((r.created_at || "").slice(0, 10)) + "</p></div>").join("") + "</div>" : "";
+}
+async function submitDamage() {
+  const body = { listing_id: $("dmg-listing").value, guest_account_id: $("dmg-guest").value, description: $("dmg-desc").value.trim(), photos: $("dmg-photo").value.trim() ? [$("dmg-photo").value.trim()] : [] };
+  if (!body.description) { toast("Describe the damage first"); return; }
+  try {
+    if (state.live) await fn("POST", "/api/damage-reports", body);
+    else fxDamage.unshift(Object.assign({ id: "fx-d" + Date.now(), created_at: new Date().toISOString(), guest_name: (FX_GUESTS.find((g) => g.id === body.guest_account_id) || {}).name }, body));
+    $("dmg-desc").value = ""; $("dmg-photo").value = "";
+    toast("Damage report filed against the listing and the guest");
+    renderDamageList();
+  } catch (e) { toast(friendlyErr(e)); }
+}
+
+/* ---------------- Maintenance ---------------- */
+async function openMaintenance() {
+  show("scr-maintenance");
+  $("maint-list").innerHTML = '<div class="empty">Loading tickets</div>';
+  let tickets = FX_TICKETS;
+  if (state.live) { try { tickets = (await fn("GET", "/api/maintenance")).maintenance_tickets || []; } catch (e) { toast(friendlyErr(e)); tickets = []; } }
+  if (!tickets.length) { $("maint-list").innerHTML = '<div class="card center"><p class="muted" style="margin:0">No tickets yet. Open one when something needs fixing.</p></div>'; return; }
+  $("maint-list").innerHTML = tickets.map((t) => '<button class="cleanrow" data-ticket="' + t.id + '"><span class="grow"><b>' + esc(t.title) + '</b><span class="meta">' + esc(t.listing_title || (listingOf(t.listing_id) || {}).title || "") + " · " + esc((t.created_at || "").slice(0, 10)) + '</span></span><span class="pill ' + esc(t.status) + '">' + esc(t.status.replace(/_/g, " ")) + "</span></button>").join("");
+  $("maint-list").querySelectorAll("[data-ticket]").forEach((b) => b.addEventListener("click", () => openTicket(b.getAttribute("data-ticket"))));
+}
+async function openTicket(id) {
+  show("scr-ticket");
+  $("ticket-body").innerHTML = '<div class="empty">Loading the ticket</div>';
+  let t = FX_TICKETS.find((x) => x.id === id);
+  if (state.live) { const all = (await fn("GET", "/api/maintenance")).maintenance_tickets || []; t = all.find((x) => x.id === id); }
+  if (!t) { toast("Ticket not found"); return; }
+  const isHost = hasRole("host");
+  $("ticket-body").innerHTML = '<div class="card"><h3 style="margin:0 0 4px;font-size:18px">' + esc(t.title) + '</h3>' +
+    '<p class="muted small" style="margin:0">' + esc(t.listing_title || (listingOf(t.listing_id) || {}).title || "") + " · Opened " + esc((t.created_at || "").slice(0, 10)) + "</p>" +
+    (t.description ? '<p style="margin:12px 0 0;font-size:14px">' + esc(t.description) + "</p>" : "") +
+    '<div class="factgrid" style="margin-top:14px"><div class="fact"><span>Cost</span><b>' + (t.cost_cents == null ? "Not set" : money(t.cost_cents)) + '</b></div><div class="fact"><span>Invoice</span><b>' + esc(t.invoice_ref || "None") + "</b></div></div>" +
+    ((t.bids || []).length ? '<h3 style="margin:18px 0 4px;font-size:15px">Bids and entries</h3>' + t.bids.map((b) => '<div class="evrow"><span class="when">' + esc((b.at || "").slice(0, 10)) + '</span><span>' + esc(b.by || "External") + (b.amount_cents != null ? " · " + money(b.amount_cents) : "") + (b.note ? " · " + esc(b.note) : "") + "</span></div>").join("") : "") +
+    (isHost ? '<label class="f" for="tk-status">Status</label><select class="f" id="tk-status">' + ["open", "in_progress", "done", "closed"].map((s) => '<option value="' + s + '"' + (t.status === s ? " selected" : "") + ">" + s.replace(/_/g, " ") + "</option>").join("") + '</select>' +
+      '<label class="f" for="tk-cost">Cost (USD)</label><input class="f" id="tk-cost" type="number" min="0" step="1" value="' + (t.cost_cents == null ? "" : t.cost_cents / 100) + '">' +
+      '<label class="f" for="tk-invoice">Invoice reference</label><input class="f" id="tk-invoice" value="' + esc(t.invoice_ref || "") + '">' +
+      '<label class="f" for="tk-notes">Notes</label><textarea class="f" id="tk-notes">' + esc(t.notes || "") + "</textarea>" +
+      '<div style="height:16px"></div><button class="btn" id="tk-save">Save ticket</button>' : "") +
+    '<div class="warnbox" style="margin-top:16px"><b>Share with your maintenance person</b><br><span class="small">Token: ' + esc(t.external_share_token || "") + '<br>They can view this ticket and add bids through the shared link, no account needed.</span></div>' +
+    "</div>";
+  const save = $("tk-save");
+  if (save) save.addEventListener("click", async () => {
+    const body = { status: $("tk-status").value, cost_cents: $("tk-cost").value === "" ? null : Math.round(Number($("tk-cost").value) * 100), invoice_ref: $("tk-invoice").value.trim() || null, notes: $("tk-notes").value };
+    try {
+      if (state.live) await fn("PATCH", "/api/maintenance/" + id, body);
+      else Object.assign(t, body);
+      toast("Ticket saved");
+      openTicket(id);
+    } catch (e) { toast(friendlyErr(e)); }
+  });
+}
+function openTicketNew(listingId) {
+  fillListingSelect($("tk-listing"), FX_LISTINGS, listingId);
+  show("scr-ticket-new");
+}
+async function submitTicket() {
+  const body = { listing_id: $("tk-listing").value, title: $("tk-title").value.trim(), description: $("tk-desc").value.trim() };
+  if (!body.title) { toast("Give the ticket a title"); return; }
+  try {
+    if (state.live) await fn("POST", "/api/maintenance", body);
+    else FX_TICKETS.unshift(Object.assign({ id: "fx-t" + Date.now(), status: "open", notes: "", cost_cents: null, invoice_ref: null, bids: [], external_share_token: "fxshare-" + Date.now(), created_at: new Date().toISOString(), listing_title: (listingOf(body.listing_id) || {}).title }, body));
+    toast("Ticket opened");
+    openMaintenance();
+  } catch (e) { toast(friendlyErr(e)); }
+}
+async function exportMaintenance() {
+  try {
+    if (state.live) {
+      const res = await fetch(DEPLOY.apiBase + "/api/maintenance/export", { headers: state.session ? { Authorization: "Bearer " + state.session.access_token } : {} });
+      const text = await res.text();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+      a.download = "maintenance-log.csv"; a.click();
+    } else {
+      const head = "id,listing_id,title,status,description,notes,cost_cents,invoice_ref,bids,created_at,updated_at";
+      const rows = FX_TICKETS.map((t) => [t.id, t.listing_id, t.title, t.status, t.description || "", t.notes || "", t.cost_cents == null ? "" : t.cost_cents, t.invoice_ref || "", JSON.stringify(t.bids || []), t.created_at, t.created_at].map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(","));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([[head].concat(rows).join("\n")], { type: "text/csv" }));
+      a.download = "maintenance-log.csv"; a.click();
+    }
+    toast("Maintenance log exported");
+  } catch (e) { toast(friendlyErr(e)); }
+}
+
+/* ---------------- Host views ---------------- */
+async function openHostCleans() {
+  show("scr-host-cleans");
+  $("host-cleans-list").innerHTML = '<div class="empty">Loading cleans</div>';
+  let cleans = [];
+  try { cleans = state.live ? (await fn("GET", "/api/host/cleans")).cleans || [] : FX_MINE.concat(FX_QUEUE); }
+  catch (e) { toast(friendlyErr(e)); }
+  if (!cleans.length) { $("host-cleans-list").innerHTML = '<div class="card center"><p class="muted" style="margin:0">No cleans at your listings yet.</p></div>'; return; }
+  $("host-cleans-list").innerHTML = cleans.map((c) => { const l = cleanListing(c); return '<button class="cleanrow" data-clean="' + c.id + '"><span class="thumb" style="background:' + l.cover + '"></span><span class="grow"><b>' + esc(l.title) + '</b><span class="meta">' + esc(c.scheduled_for || "") + " · " + esc(c.cleaner_name || "Unassigned") + '</span></span><span class="pill ' + esc(c.status) + '">' + esc(c.status.replace(/_/g, " ")) + "</span></button>"; }).join("");
+  $("host-cleans-list").querySelectorAll("[data-clean]").forEach((b) => b.addEventListener("click", () => openClean(b.getAttribute("data-clean"), "scr-host-cleans")));
+}
+async function openHostCleaners() {
+  show("scr-host-cleaners");
+  $("host-cleaners-list").innerHTML = '<div class="empty">Loading your cleaners</div>';
+  let rows = [];
+  try {
+    rows = state.live ? (await fn("GET", "/api/host/cleaners")).cleaners || [] : [ { account_id: "fx-me", display_name: "Casey Rivers", cleans_completed: 1, cleans_upcoming: 2, standard: fxStandardSummary() }, { account_id: "fx-cl1", display_name: "Dana Whitfield", cleans_completed: 4, cleans_upcoming: 0, standard: { lessons_completed: 6, lessons_total: 6, lesson_1_completed: true } } ];
+  } catch (e) { toast(friendlyErr(e)); }
+  if (!rows.length) { $("host-cleaners-list").innerHTML = '<div class="card center"><p class="muted" style="margin:0">No cleaners have worked your listings yet.</p></div>'; return; }
+  $("host-cleaners-list").innerHTML = rows.map((r) => '<div class="card"><b style="font-family:Montserrat,sans-serif">' + esc(r.display_name) + '</b><p class="small muted" style="margin:6px 0 0">' + r.cleans_completed + " completed · " + r.cleans_upcoming + " upcoming · Suiter Standard " + (r.standard ? r.standard.lessons_completed + "/" + r.standard.lessons_total : "not started") + "</p></div>").join("");
+}
+async function openCleanerHosts() {
+  show("scr-cleaner-hosts");
+  $("cleaner-hosts-list").innerHTML = '<div class="empty">Loading your hosts</div>';
+  let rows = [];
+  try {
+    rows = state.live ? (await fn("GET", "/api/cleaner/hosts")).hosts || [] : [ { account_id: "fx-host", display_name: "Harbor & Pine Stays", cleans_completed: 1, cleans_upcoming: 1 }, { account_id: "fx-host2", display_name: "Marina Miles", cleans_completed: 0, cleans_upcoming: 1 } ];
+  } catch (e) { toast(friendlyErr(e)); }
+  if (!rows.length) { $("cleaner-hosts-list").innerHTML = '<div class="card center"><p class="muted" style="margin:0">No hosts yet. Your first accepted clean starts the list.</p></div>'; return; }
+  $("cleaner-hosts-list").innerHTML = rows.map((r) => '<div class="card"><b style="font-family:Montserrat,sans-serif">' + esc(r.display_name) + '</b><p class="small muted" style="margin:6px 0 0">' + r.cleans_completed + " completed · " + r.cleans_upcoming + " upcoming</p></div>").join("");
+}
+
+/* ---------------- New clean request (host) ---------------- */
+function openRequest() {
+  fillListingSelect($("rq-listing"), FX_LISTINGS);
+  $("rq-cleaner").innerHTML = '<option value="">Open queue, any cleaner</option>' + FX_CLEANERS.map((c) => '<option value="' + c.account_id + '">' + esc(c.display_name) + "</option>").join("");
+  show("scr-request");
+}
+async function submitRequest() {
+  const body = { listing_id: $("rq-listing").value, kind: $("rq-kind").value, scheduled_for: $("rq-date").value || undefined, amount_offered_cents: $("rq-amount").value === "" ? undefined : Math.round(Number($("rq-amount").value) * 100), cleaner_account_id: $("rq-cleaner").value || undefined, notes: $("rq-notes").value.trim() || undefined };
+  try {
+    if (state.live) await fn("POST", "/api/cleans/requests", body);
+    else FX_QUEUE.unshift(fxClean({ id: "fx-c" + Date.now(), status: body.cleaner_account_id ? "offered" : "queued", listing_id: body.listing_id, listing_title: (listingOf(body.listing_id) || {}).title, city: "Pensacola", host_name: "You", scheduled_for: body.scheduled_for || "2026-12-10", amount_offered_cents: body.amount_offered_cents || 7500, kind: body.kind, notes: body.notes || "" }));
+    toast(body.cleaner_account_id ? "Request sent to the cleaner" : "Request posted to the queue");
+    openHostCleans();
+  } catch (e) { toast(friendlyErr(e)); }
+}
+
+/* ---------------- Checklist template editor (host) ---------------- */
+function openTemplate() {
+  fillListingSelect($("tpl-listing"), FX_LISTINGS);
+  state.tplRooms = JSON.parse(JSON.stringify(FX_TEMPLATE.rooms));
+  renderTemplate();
+  show("scr-template");
+}
+function renderTemplate() {
+  $("tpl-rooms").innerHTML = state.tplRooms.map((r, ri) =>
+    '<div style="margin-top:16px"><div style="display:flex;gap:8px;align-items:center"><input class="f" style="flex:1" data-room="' + ri + '" value="' + esc(r.name) + '" placeholder="Room name"><button class="backbtn" data-delroom="' + ri + '" aria-label="Remove room">×</button></div>' +
+    r.items.map((i, ii) => '<div class="tglrow"><div class="grow"><input class="f" data-item="' + ri + ":" + ii + '" value="' + esc(i.label) + '" placeholder="Checklist item"><span>Photo item</span></div><button class="tgl' + (i.ai_photo_required ? " on" : "") + '" data-photo="' + ri + ":" + ii + '" aria-label="Photo required"><i></i></button><button class="backbtn" data-delitem="' + ri + ":" + ii + '" aria-label="Remove item">×</button></div>').join("") +
+    '<button class="btn ghost" data-additem="' + ri + '" style="margin-top:8px">Add an item</button></div>'
+  ).join("");
+  $("tpl-rooms").querySelectorAll("[data-room]").forEach((inp) => inp.addEventListener("change", () => { state.tplRooms[Number(inp.getAttribute("data-room"))].name = inp.value; }));
+  $("tpl-rooms").querySelectorAll("[data-item]").forEach((inp) => inp.addEventListener("change", () => { const p = inp.getAttribute("data-item").split(":"); state.tplRooms[Number(p[0])].items[Number(p[1])].label = inp.value; }));
+  $("tpl-rooms").querySelectorAll("[data-photo]").forEach((b) => b.addEventListener("click", () => { const p = b.getAttribute("data-photo").split(":"); const it = state.tplRooms[Number(p[0])].items[Number(p[1])]; it.ai_photo_required = !it.ai_photo_required; renderTemplate(); }));
+  $("tpl-rooms").querySelectorAll("[data-additem]").forEach((b) => b.addEventListener("click", () => { state.tplRooms[Number(b.getAttribute("data-additem"))].items.push({ label: "", ai_photo_required: false, reference_photo_url: null }); renderTemplate(); }));
+  $("tpl-rooms").querySelectorAll("[data-delitem]").forEach((b) => b.addEventListener("click", () => { const p = b.getAttribute("data-delitem").split(":"); state.tplRooms[Number(p[0])].items.splice(Number(p[1]), 1); renderTemplate(); }));
+  $("tpl-rooms").querySelectorAll("[data-delroom]").forEach((b) => b.addEventListener("click", () => { state.tplRooms.splice(Number(b.getAttribute("data-delroom")), 1); renderTemplate(); }));
+}
+async function saveTemplate() {
+  const rooms = state.tplRooms.filter((r) => r.name.trim()).map((r) => ({ name: r.name.trim(), items: r.items.filter((i) => i.label.trim()) }));
+  try {
+    if (state.live) await fn("PUT", "/api/listings/" + $("tpl-listing").value + "/clean-checklist", { rooms });
+    else FX_TEMPLATE.rooms = rooms;
+    toast("Checklist saved");
+  } catch (e) { toast(friendlyErr(e)); }
+}
+
+/* ---------------- Marketplace and profile ---------------- */
+async function openMarket() {
+  show("scr-market");
+  $("market-list").innerHTML = '<div class="empty">Loading cleaners</div>';
+  let rows = FX_CLEANERS;
+  if (state.live) { try { rows = (await fn("GET", "/api/cleaners")).cleaners || []; } catch (e) { toast(friendlyErr(e)); rows = []; } }
+  if (!rows.length) { $("market-list").innerHTML = '<div class="card center"><p class="muted" style="margin:0">No cleaners are listed yet.</p></div>'; return; }
+  $("market-list").innerHTML = rows.map((c) => '<div class="card"><div class="homhead"><div class="avatar" style="width:44px;height:44px;font-size:17px">' + esc((c.display_name || "C").slice(0, 1)) + '</div><div class="grow"><b style="font-size:16px">' + esc(c.display_name) + '</b><span>' + esc(c.operator_type || "solo") + (c.service_area_city ? " · " + esc(c.service_area_city) : "") + '</span></div></div>' +
+    (c.bio ? '<p style="margin:10px 0 0;font-size:14px">' + esc(c.bio) + "</p>" : "") +
+    ((c.abilities || []).length ? '<div class="chips">' + c.abilities.map((a) => '<span class="chip">' + esc(a) + "</span>").join("") + "</div>" : "") +
+    ((c.certifications || []).length ? '<div style="margin-top:10px">' + c.certifications.map((ct) => '<span class="pill ' + (ct.display_status === "verified" ? "verified" : "in_progress") + '">' + esc(ct.name) + ": " + esc(ct.display_status) + "</span> ").join("") + "</div>" : "") +
+    '<p class="small muted" style="margin:10px 0 0">Suiter Standard: ' + (c.standard ? c.standard.lessons_completed + " of " + c.standard.lessons_total + " lessons" : "not started") + "</p></div>").join("");
+}
+function openProfile() {
+  const p = (state.me && state.me.cleaner_profile) || {};
+  $("pf-type").value = p.operator_type || "solo";
+  $("pf-abilities").value = (p.abilities || []).join("\n");
+  $("pf-area").value = p.service_area_city || "";
+  $("pf-bio").value = p.bio || "";
+  $("pf-pay").value = p.pay_schedule || "per_clean";
+  state.pfListed = p.listed !== false;
+  $("pf-listed").classList.toggle("on", state.pfListed);
+  show("scr-profile");
+}
+async function saveProfile() {
+  const body = { operator_type: $("pf-type").value, abilities: $("pf-abilities").value.split("\n").map((s) => s.trim()).filter(Boolean), service_area_city: $("pf-area").value.trim(), bio: $("pf-bio").value.trim(), pay_schedule: $("pf-pay").value, listed: state.pfListed };
+  try {
+    if (state.live) { const d = await fn("PUT", "/api/cleaners/me", body); state.me.cleaner_profile = d.cleaner_profile; }
+    else if (state.me) state.me.cleaner_profile = body;
+    toast("Profile saved");
+    renderHome(); show("scr-home");
+  } catch (e) { toast(friendlyErr(e)); }
+}
+
+/* ---------------- The Suiter Standard ---------------- */
+let fxLessonsCache = null;
+async function getLessons() {
+  if (state.live) { const d = await fn("GET", "/api/standard/lessons"); return d.lessons || []; }
+  const prog = fxStandardSummary().progress;
+  return FX_LESSONS.map((l) => Object.assign({}, l, { status: (prog.find((p) => p.lesson_n === l.n) || {}).status || "not_started" }));
+}
+async function openStandard() {
+  show("scr-standard");
+  $("path-map").innerHTML = '<div class="empty">Loading your path</div>';
+  try {
+    const lessons = await getLessons();
+    const firstOpen = lessons.findIndex((l) => l.status !== "completed");
+    $("path-map").innerHTML = lessons.map((l, ix) => {
+      const cls = l.status === "completed" ? "done" : l.status === "skipped" ? "skipped" : ix === firstOpen ? "current" : "";
+      const stateLabel = l.status === "completed" ? "Completed" : l.status === "skipped" ? "Skipped, counts as a missing achievement" : l.required ? "Required" : l.content_status === "draft" ? "Draft" : "Not started";
+      return '<button class="pathnode ' + cls + '" data-lesson="' + l.n + '"><span class="dot">' + (l.status === "completed" ? "✓" : l.n) + '</span><span class="grow"><b>Lesson ' + l.n + ": " + esc(l.title) + '</b><span>' + esc(l.subtitle || "") + '</span><div style="margin-top:6px"><span class="pill ' + (l.required ? "emergency" : l.status === "completed" ? "completed" : "in_progress") + '">' + stateLabel + "</span></div></span></button>";
+    }).join("");
+    $("path-map").querySelectorAll("[data-lesson]").forEach((b) => b.addEventListener("click", () => openLesson(Number(b.getAttribute("data-lesson")))));
+  } catch (e) { toast(friendlyErr(e)); }
+}
+async function openLesson(n) {
+  try {
+    let lesson;
+    if (state.live) lesson = (await fn("GET", "/api/standard/lessons/" + n)).lesson;
+    else { const all = await getLessons(); lesson = all.find((l) => l.n === n); }
+    state.lesson = lesson; state.lessonPage = 0;
+    $("lesson-head").textContent = "Lesson " + n;
+    show("scr-lesson");
+    renderLessonPage();
+  } catch (e) { toast(friendlyErr(e)); }
+}
+function renderLessonPage() {
+  const l = state.lesson; if (!l) return;
+  const pages = l.pages || [];
+  const page = pages[Math.min(state.lessonPage, pages.length - 1)] || { title: l.title, body: "" };
+  const last = state.lessonPage >= pages.length - 1;
+  $("lesson-body").innerHTML = '<p class="muted small" style="margin:0">' + esc(l.title) + (l.content_status === "draft" ? ' · <span class="pill in_progress">Draft</span>' : "") + '</p>' +
+    '<h3 style="margin:8px 0 10px;font-size:20px">' + esc(page.title) + '</h3><p style="margin:0;font-size:15px;line-height:1.55">' + esc(page.body) + "</p>";
+  $("lesson-dots").innerHTML = pages.map((p, ix) => '<i class="' + (ix === state.lessonPage ? "on" : "") + '"></i>').join("");
+  let actions = "";
+  if (!last) actions += '<button class="btn" id="ls-next">Next page</button>';
+  else {
+    if (l.status !== "completed") actions += '<button class="btn" id="ls-complete">Complete lesson</button>';
+    else actions += '<div class="okbox center">Lesson complete</div>';
+    if (!l.required && l.status !== "completed" && l.status !== "skipped") actions += '<button class="btn ghost" id="ls-skip">Skip for now</button>';
+  }
+  if (state.lessonPage > 0) actions += '<button class="btn ghost" id="ls-back">Back</button>';
+  $("lesson-actions").innerHTML = actions;
+  const on = (id, f) => { const el = $(id); if (el) el.addEventListener("click", f); };
+  on("ls-next", () => { state.lessonPage++; renderLessonPage(); });
+  on("ls-back", () => { state.lessonPage--; renderLessonPage(); });
+  on("ls-complete", async () => {
+    try {
+      if (state.live) await fn("POST", "/api/standard/lessons/" + l.n + "/complete", {});
+      else { fxProgress[l.n] = "completed"; if (state.me) state.me.standard = fxStandardSummary(); }
+      toast("Lesson " + l.n + " complete");
+      openStandard();
+    } catch (e) { toast(friendlyErr(e)); }
+  });
+  on("ls-skip", async () => {
+    try {
+      if (state.live) await fn("POST", "/api/standard/lessons/" + l.n + "/skip", {});
+      else fxProgress[l.n] = "skipped";
+      toast("Skipped. It will show as a missing achievement until you finish it.");
+      openStandard();
+    } catch (e) { toast(friendlyErr(e)); }
+  });
+}
+
+/* ---------------- Calendar ---------------- */
+async function openCalendar() {
+  if (!state.calMonth) { const n = new Date(); state.calMonth = new Date(n.getFullYear(), n.getMonth(), 1); }
+  show("scr-calendar");
+  renderCalendar();
+}
+async function renderCalendar() {
+  const m = state.calMonth;
+  $("cal-title").textContent = MONTHS[m.getMonth()] + " " + m.getFullYear();
+  $("cal-dow").innerHTML = DOW.map((d) => '<div class="caldow">' + d + "</div>").join("");
+  let events = [];
+  try {
+    if (state.live) {
+      const from = new Date(m.getFullYear(), m.getMonth() - 1, 1).toISOString();
+      const to = new Date(m.getFullYear(), m.getMonth() + 2, 0).toISOString();
+      events = (await fn("GET", "/api/calendar/events?role_context=cleaner&from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to))).events || [];
+    } else {
+      events = FX_MINE.filter((c) => c.status === "accepted" || c.status === "in_progress").map((c) => ({ id: "ev-" + c.id, title: "Clean: " + c.listing_title, starts_at: c.scheduled_for + "T11:00:00Z", ends_at: c.scheduled_for + "T15:00:00Z" }));
+    }
+  } catch (e) { /* calendar still renders */ }
+  const byDay = {};
+  events.forEach((e) => { const d = new Date(e.starts_at); const key = d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); (byDay[key] = byDay[key] || []).push(e); });
+  const first = new Date(m.getFullYear(), m.getMonth(), 1);
+  const startDay = new Date(first); startDay.setDate(1 - first.getDay());
+  const today = new Date(); const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(startDay); d.setDate(startDay.getDate() + i);
+    const key = d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
+    const has = byDay[key] && byDay[key].length;
+    cells.push('<div class="calday' + (d.getMonth() !== m.getMonth() ? " dim" : "") + (has ? " clean" : "") + (d.toDateString() === today.toDateString() ? " today" : "") + '">' + d.getDate() + "</div>");
+  }
+  $("cal-grid").innerHTML = cells.join("");
+  const upcoming = events.filter((e) => new Date(e.ends_at) >= new Date(today.toDateString())).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)).slice(0, 8);
+  $("cal-events").innerHTML = upcoming.length ? upcoming.map((e) => '<div class="evrow"><span class="when">' + esc(new Date(e.starts_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })) + '</span><span>' + esc(e.title) + "</span></div>").join("") : '<p class="muted" style="margin:0">Nothing scheduled. Accepted cleans land here automatically.</p>';
+}
+
+/* ---------------- Boot ---------------- */
+function init() {
+  state.live = !!(DEPLOY.supabaseUrl && DEPLOY.supabaseAnonKey && DEPLOY.apiBase);
+  renderRoles();
+  $("mode-note").textContent = state.live ? "" : "Preview mode: demo content, nothing is sent anywhere.";
+  document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => {
+    const target = b.getAttribute("data-back");
+    if (target === "scr-clean" && state.clean) { openClean(state.clean.id, state.cleanBack); return; }
+    if (target === "scr-mine" && state.cleanBack === "scr-host-cleans") { openHostCleans(); return; }
+    if (target === "scr-home" && state.me) { renderHome(); }
+    show(target);
+  }));
+  $("landing-clean").addEventListener("click", () => { state.role = "cleaner"; $("signup-title").textContent = ROLES.cleaner.signupTitle; show("scr-signup"); });
+  $("landing-login").addEventListener("click", () => show("scr-login"));
+  $("landing-roles").addEventListener("click", (e) => { e.preventDefault(); show("scr-role"); });
+  $("goto-login").addEventListener("click", (e) => { e.preventDefault(); show("scr-login"); });
+  $("goto-signup").addEventListener("click", (e) => { e.preventDefault(); show("scr-role"); });
+  $("su-go").addEventListener("click", doSignup);
+  $("li-go").addEventListener("click", doLogin);
+  $("inv-byo").addEventListener("click", () => { state.byo = !state.byo; $("inv-byo").classList.toggle("on", state.byo); });
+  $("inv-save").addEventListener("click", saveInventory);
+  $("dmg-go").addEventListener("click", submitDamage);
+  $("maint-new").addEventListener("click", () => openTicketNew());
+  $("maint-export").addEventListener("click", exportMaintenance);
+  $("tk-go").addEventListener("click", submitTicket);
+  $("rq-go").addEventListener("click", submitRequest);
+  $("tpl-add-room").addEventListener("click", () => { state.tplRooms.push({ name: "", items: [] }); renderTemplate(); });
+  $("tpl-save").addEventListener("click", saveTemplate);
+  $("pf-listed").addEventListener("click", () => { state.pfListed = !state.pfListed; $("pf-listed").classList.toggle("on", state.pfListed); });
+  $("pf-save").addEventListener("click", saveProfile);
+  $("cal-prev").addEventListener("click", () => { state.calMonth = new Date(state.calMonth.getFullYear(), state.calMonth.getMonth() - 1, 1); renderCalendar(); });
+  $("cal-next").addEventListener("click", () => { state.calMonth = new Date(state.calMonth.getFullYear(), state.calMonth.getMonth() + 1, 1); renderCalendar(); });
+  show("scr-landing");
+  if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("./sw.js"); } catch (e) { /* non-fatal */ } }
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
