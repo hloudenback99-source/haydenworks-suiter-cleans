@@ -83,6 +83,15 @@
   .swipe .pay b{display:inline;font-size:18px}
   .swipebtns{display:flex;gap:10px}
   .swipebtns .btn{flex:1}
+  /* Slide to accept: one Pointer Events path drives the thumb for a
+     touch swipe, a mouse drag, and a pen drag alike (Hayden's
+     swipe + drag rule, 2026-12-04) */
+  .swslider{position:relative;height:56px;border-radius:999px;background:var(--sea);border:1px solid var(--line);margin-top:14px;overflow:hidden}
+  .swfill{position:absolute;top:0;bottom:0;left:0;width:56px;background:var(--mint);opacity:.5}
+  .swlabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--ink);pointer-events:none}
+  .swslider.armed .swlabel{color:var(--coral)}
+  .swthumb{position:absolute;top:3px;left:3px;width:50px;height:50px;border-radius:50%;border:none;background:var(--coral);color:#fff;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 16px rgba(240,68,82,.35);z-index:2;padding:0}
+  .swthumb:active{cursor:grabbing}
   /* Clean rows */
   .cleanrow{display:flex;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);align-items:center}
   .cleanrow .thumb{width:56px;height:56px;border-radius:16px;flex:0 0 auto}
@@ -828,13 +837,63 @@ function renderQueueCard() {
     '<div class="body"><b>' + esc(l.title) + '</b><div class="meta">' + esc(l.city) + " · Hosted by " + esc(l.host_name) + '</div>' +
     (c.notes ? '<p style="margin:10px 0 0;font-size:14px">' + esc(c.notes) + "</p>" : "") +
     '<div class="pay">Pays <b>' + money(c.amount_offered_cents) + '</b></div></div></div>' +
+    '<div class="swslider" id="q-swipe"><div class="swfill" id="q-swipe-fill"></div><div class="swlabel" id="q-swipe-label">Slide to accept</div><button type="button" class="swthumb" id="q-swipe-thumb" aria-label="Slide to accept this clean">&#10084;</button></div>' +
     '<div class="swipebtns" style="margin-top:14px">' +
     (offered ? '<button class="btn ghost" id="q-decline">Decline</button>' : '<button class="btn ghost" id="q-pass">Pass</button>') +
     '<button class="btn" id="q-accept">Accept</button></div>' +
     (queueItems.length > 1 ? '<p class="center small muted" style="margin:12px 0 0">Pass moves to the next clean. The queue stays in emergency-first order.</p>' : "");
   $("q-accept").addEventListener("click", () => queueAccept(c));
+  wireSwipeAccept(c);
   const passBtn = $("q-pass"); if (passBtn) passBtn.addEventListener("click", () => { queueIdx = Math.min(queueIdx + 1, queueItems.length - 1); renderQueueCard(); });
   const decBtn = $("q-decline"); if (decBtn) decBtn.addEventListener("click", () => queueDecline(c));
+}
+/* Slide to accept: Pointer Events only, so a touch swipe, a mouse
+   drag, and a pen drag all drive the same thumb, threshold, and
+   accept call (Hayden's swipe + drag rule, 2026-12-04). The thumb
+   is a real button, so keyboard activation accepts too, and the
+   Accept button above stays as the always-visible path. The accept
+   itself is the unchanged queueAccept, Lesson 1 gate included. */
+function wireSwipeAccept(c) {
+  const track = $("q-swipe"), thumb = $("q-swipe-thumb"), fill = $("q-swipe-fill"), label = $("q-swipe-label");
+  if (!track || !thumb) return;
+  let drag = null, suppressClick = false, fired = false;
+  const travel = () => Math.max(120, (track.clientWidth || 0) - (thumb.offsetWidth || 50) - 6);
+  const threshold = (t) => Math.round(t * 0.7);
+  const setOffset = (x) => { thumb.style.transform = "translateX(" + x + "px)"; if (fill) fill.style.width = (x + 56) + "px"; };
+  const disarm = () => { track.classList.remove("armed"); if (label) label.textContent = "Slide to accept"; };
+  const fire = () => { if (fired) return; fired = true; queueAccept(c); };
+  thumb.addEventListener("pointerdown", (e) => {
+    drag = { id: e.pointerId, startX: e.clientX, travel: travel(), offset: 0, moved: false };
+    if (thumb.setPointerCapture) { try { thumb.setPointerCapture(e.pointerId); } catch (err) { /* capture helps the drag track outside the thumb; it is not required */ } }
+    thumb.style.transition = "none";
+    e.preventDefault();
+  });
+  thumb.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.startX;
+    drag.offset = Math.max(0, Math.min(drag.travel, dx));
+    if (Math.abs(dx) > 6) drag.moved = true;
+    setOffset(drag.offset);
+    const armed = drag.offset >= threshold(drag.travel);
+    track.classList.toggle("armed", armed);
+    if (label) label.textContent = armed ? "Release to accept" : "Slide to accept";
+  });
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    thumb.style.transition = "transform .18s ease";
+    if (d.moved) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 400); }
+    if (d.offset >= threshold(d.travel)) {
+      setOffset(d.travel);
+      fire();
+      /* If the accept did not replace this card (an error toast, for
+         instance), settle the thumb back so the control stays usable. */
+      setTimeout(() => { if (document.body.contains(thumb)) { setOffset(0); disarm(); fired = false; } }, 650);
+    } else { setOffset(0); disarm(); }
+  };
+  thumb.addEventListener("pointerup", end);
+  thumb.addEventListener("pointercancel", end);
+  thumb.addEventListener("click", () => { if (!suppressClick) fire(); });
 }
 async function queueAccept(c) {
   try {
