@@ -495,6 +495,7 @@
         <option value="per_clean">Per clean</option>
         <option value="scheduled">On a schedule</option>
       </select>
+      <p class="small muted" id="pf-rate-guidance" style="margin:12px 0 0">Setting your rates: rates vary by market and by the size of the home, and they are always yours to set. Look at what cleans like yours pay in the queue, weigh your travel and your time, and adjust as your record grows. Suiter Stays never sets your price for you.</p>
       <div class="tglrow">
         <div class="grow"><b>Listed in the marketplace</b><span>Hosts can find and offer you cleans</span></div>
         <button class="tgl on" id="pf-listed" aria-label="Listed in the marketplace"><i></i></button>
@@ -502,6 +503,52 @@
       <div style="height:14px"></div>
       <button class="btn" id="pf-save">Save profile</button>
     </div>
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin:0 0 6px;font-size:16px">Your certifications</h3>
+      <p class="small muted" style="margin:0 0 10px">Bringing certifications from your own training? Submit them here. They show as unverified until the review team checks them, and never as verified before that.</p>
+      <div id="pf-certs" style="margin-bottom:10px"></div>
+      <label class="f" for="pf-cert-label">Certification name</label>
+      <input class="f" id="pf-cert-label" placeholder="Short-term rental cleaning certificate">
+      <label class="f" for="pf-cert-issuer">Issued by</label>
+      <input class="f" id="pf-cert-issuer" placeholder="Issuer">
+      <button class="btn secondary" id="pf-cert-add">Submit for review</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- Screen: starter path (Track A: the platform is the infrastructure) -->
+<section class="screen" id="scr-starter">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Starter Path</h2></div>
+    <p class="muted" style="margin:0 0 16px">Everything you need to clean on Suiter Stays, in order. Nothing to bring but yourself: the platform carries the rest.</p>
+    <div id="starter-readiness" style="margin-bottom:14px"></div>
+    <div class="stack" id="starter-steps"></div>
+  </div>
+</section>
+
+<!-- Screen: my company (Track B: organization and roster) -->
+<section class="screen" id="scr-org">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">My Company</h2></div>
+    <div id="org-body"></div>
+  </div>
+</section>
+
+<!-- Screen: dispatch board -->
+<section class="screen" id="scr-dispatch">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Dispatch</h2></div>
+    <p class="muted" style="margin:0 0 12px">Cleans your company accepted. Assign each one to the person who will perform it.</p>
+    <div class="stack" id="dispatch-list"></div>
+  </div>
+</section>
+
+<!-- Screen: company reports -->
+<section class="screen" id="scr-orgreports">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-home" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:21px">Company Reports</h2></div>
+    <div id="orgreports-body"></div>
   </div>
 </section>
 
@@ -611,15 +658,16 @@ const FX_LISTINGS = [
   { id: "fx-l2", title: "Harbor View Loft", city: "Pensacola", state: "FL", host_account_id: "fx-host2", host_name: "Marina Miles", cleaning_fee_cents: 9000, cover: "linear-gradient(135deg,#F04452,#D7C5A8)" }
 ];
 const FX_GUESTS = [ { id: "fx-g1", name: "Jordan Meyer" }, { id: "fx-g2", name: "Priya Shah" } ];
-function fxClean(o) { return Object.assign({ booking_id: null, notes: "", time_window: null }, o); }
+function fxClean(o) { return Object.assign({ booking_id: null, notes: "", time_window: null, supplies: { source: "no_count_yet", on_site_stock: [], linen: {}, bring_your_own: null, note: "No inventory count has been recorded at this home yet." }, org_sops: [] }, o); }
+const FX_SUPPLIES = { source: "last_clean_inventory", on_site_stock: ["Bath towels", "All-purpose cleaner", "Paper towels"], linen: { sheets: 4, towels: 8 }, bring_your_own: false, note: "Supplies are stocked on site at this home; count what you use on the inventory step." };
 let FX_QUEUE = [
   fxClean({ id: "fx-c1", kind: "emergency", status: "queued", listing_id: "fx-l2", listing_title: "Harbor View Loft", city: "Pensacola", host_name: "Marina Miles", host_account_id: "fx-host2", scheduled_for: "2026-12-05", amount_offered_cents: 12000, notes: "Same-day arrival after a late checkout. The host needs this one today." }),
-  fxClean({ id: "fx-c2", kind: "turnover", status: "queued", listing_id: "fx-l1", listing_title: "Gulf Breeze Cottage", city: "Pensacola", host_name: "Harbor & Pine Stays", host_account_id: "fx-host", scheduled_for: "2026-12-06", amount_offered_cents: 8500, notes: "Checkout at 11 AM, next check-in at 4 PM." }),
+  fxClean({ id: "fx-c2", kind: "turnover", status: "queued", listing_id: "fx-l1", supplies: FX_SUPPLIES, listing_title: "Gulf Breeze Cottage", city: "Pensacola", host_name: "Harbor & Pine Stays", host_account_id: "fx-host", scheduled_for: "2026-12-06", amount_offered_cents: 8500, notes: "Checkout at 11 AM, next check-in at 4 PM." }),
   fxClean({ id: "fx-c3", kind: "deep", status: "offered", listing_id: "fx-l1", listing_title: "Gulf Breeze Cottage", city: "Pensacola", host_name: "Harbor & Pine Stays", host_account_id: "fx-host", scheduled_for: "2026-12-12", amount_offered_cents: 15000, offered_to_me: true, notes: "A deep clean before the holiday guests. Offered to you directly." })
 ];
 let FX_MINE = [
-  fxClean({ id: "fx-c5", kind: "turnover", status: "in_progress", listing_id: "fx-l1", listing_title: "Gulf Breeze Cottage", city: "Pensacola", host_name: "Harbor & Pine Stays", host_account_id: "fx-host", scheduled_for: "2026-12-04", amount_offered_cents: 8500, notes: "Checkout at 11 AM, next check-in at 4 PM." }),
-  fxClean({ id: "fx-c4", kind: "turnover", status: "accepted", listing_id: "fx-l2", listing_title: "Harbor View Loft", city: "Pensacola", host_name: "Marina Miles", host_account_id: "fx-host2", scheduled_for: "2026-12-07", amount_offered_cents: 9000, notes: "" })
+  fxClean({ id: "fx-c5", kind: "turnover", status: "in_progress", listing_id: "fx-l1", supplies: FX_SUPPLIES, organization_id: "fx-org", performer_account_id: "fx-me", org_sops: [ { id: "fx-sop1", title: "Casey Crew turnover SOP", body: "Our own order of work, kept beside the host checklist." } ], listing_title: "Gulf Breeze Cottage", city: "Pensacola", host_name: "Harbor & Pine Stays", host_account_id: "fx-host", scheduled_for: "2026-12-04", amount_offered_cents: 8500, notes: "Checkout at 11 AM, next check-in at 4 PM." }),
+  fxClean({ id: "fx-c4", kind: "turnover", status: "accepted", listing_id: "fx-l2", organization_id: "fx-org", listing_title: "Harbor View Loft", city: "Pensacola", host_name: "Marina Miles", host_account_id: "fx-host2", scheduled_for: "2026-12-07", amount_offered_cents: 9000, notes: "" })
 ];
 const FX_RUN = {
   id: "fx-run1", clean_request_id: "fx-c5", status: "in_progress",
@@ -637,9 +685,20 @@ const FX_TICKETS = [
   { id: "fx-t1", listing_id: "fx-l1", listing_title: "Gulf Breeze Cottage", title: "Leaky kitchen faucet", status: "open", description: "Drips steadily under the sink.", notes: "", cost_cents: null, invoice_ref: null, bids: [], external_share_token: "fxshare-a1", created_at: "2026-12-03T15:00:00Z" },
   { id: "fx-t2", listing_id: "fx-l2", listing_title: "Harbor View Loft", title: "AC filter replacement", status: "in_progress", description: "Filter is overdue.", notes: "Size 20x25.", cost_cents: 4500, invoice_ref: "inv-100", bids: [ { by: "Pat's Plumbing", amount_cents: 9000, at: "2026-12-03T18:00:00Z" } ], external_share_token: "fxshare-b2", created_at: "2026-12-02T15:00:00Z" }
 ];
+const FX_ORG = { id: "fx-org", name: "Casey Crew", my_role: "owner", team_size: 2, is_listed: true,
+  business: { legal_business_name: "Casey Crew LLC", ein_last_two: "89", status: "in_review", submitted_at: "2026-12-03T00:00:00Z" },
+  roster: [
+    { account_id: "fx-me", display_name: "Casey Rivers", role: "owner", lesson_1_completed: true, standard: { lessons_completed: 4, lessons_total: 6 }, verification: { score_pct: 80, level_achieved: 2 } },
+    { account_id: "fx-cl2", display_name: "Marcus Tran", role: "member", lesson_1_completed: true, standard: { lessons_completed: 2, lessons_total: 6 }, verification: { score_pct: 60, level_achieved: 1 } }
+  ],
+  reviews_rollup: { overall_rating: 88, cleans_completed: 21, members_rated: 2, basis: "member_records", label: "Company roll-up of its members' platform records" } };
+let FX_ORG_CLEANS = null;
+const FX_MARKET_ORGS = [
+  { kind: "company", organization_id: "fx-org", display_name: "Casey Crew", operator_type: "company", operator_label: "Company", team_size: 2, abilities: ["Turnovers", "Same-day cleans"], service_area: { city: "Pensacola" }, bio: "A small crew with its own SOPs, on the Suiter Standard.", business: { status: "in_review" }, reviews_rollup: { overall_rating: 88, cleans_completed: 21, members_rated: 2, basis: "member_records", label: "Company roll-up of its members' platform records" } }
+];
 const FX_CLEANERS = [
-  { account_id: "fx-cl1", display_name: "Dana Whitfield", operator_type: "solo", abilities: ["Turnovers", "Deep cleans"], service_area_city: "Pensacola", bio: "Five years of turnovers on the Gulf Coast.", certifications: [ { name: "Suiter Certified Cleaner", display_status: "verified" }, { name: "CPR", display_status: "unverified" } ], standard: { lessons_completed: 6, lessons_total: 6, lesson_1_completed: true } },
-  { account_id: "fx-cl2", display_name: "Marcus Tran", operator_type: "team", abilities: ["Same-day cleans"], service_area_city: "Gulf Breeze", bio: "A two-person team for fast turns.", certifications: [], standard: { lessons_completed: 2, lessons_total: 6, lesson_1_completed: true } }
+  { account_id: "fx-cl1", display_name: "Dana Whitfield", operator_type: "solo", operator_label: "Solo cleaner", reviews: { overall_rating: 95, cleans_completed: 140, basis: "platform_record", label: "Platform record: overall rating and completed cleans" }, abilities: ["Turnovers", "Deep cleans"], service_area_city: "Pensacola", bio: "Five years of turnovers on the Gulf Coast.", certifications: [ { name: "Suiter Certified Cleaner", display_status: "verified" }, { name: "CPR", display_status: "unverified" } ], standard: { lessons_completed: 6, lessons_total: 6, lesson_1_completed: true } },
+  { account_id: "fx-cl2", display_name: "Marcus Tran", operator_type: "team", operator_label: "Team", team_size: 2, reviews: { overall_rating: 81, cleans_completed: 34, basis: "platform_record", label: "Platform record: overall rating and completed cleans" }, abilities: ["Same-day cleans"], service_area_city: "Gulf Breeze", bio: "A two-person team for fast turns.", certifications: [], standard: { lessons_completed: 2, lessons_total: 6, lesson_1_completed: true } }
 ];
 const FX_LESSONS = [
   { n: 1, title: "The Suiter Standard", subtitle: "What a Suiter clean is, and why it matters", required: true, content_status: "full", pages: [
@@ -801,6 +860,10 @@ function renderHome() {
     items.push({ id: "m-cal", icon: "🗓️", t: "My Calendar", s: "Your cleans on your calendar", go: openCalendar });
     items.push({ id: "m-market", icon: "🔎", t: "Find Cleaners", s: "The cleaner marketplace", go: openMarket });
     items.push({ id: "m-profile", icon: "👤", t: "Marketplace Profile", s: "How hosts find you", go: openProfile });
+    items.push({ id: "m-starter", icon: "🧭", t: "Starter Path", s: "Your steps to a first clean", go: openStarter });
+    items.push({ id: "m-org", icon: "🏢", t: "My Company", s: "Your team, roster, and business details", go: openOrg });
+    items.push({ id: "m-dispatch", icon: "🧑\u200d🤝\u200d🧑", t: "Dispatch", s: "Assign company cleans to your team", go: openDispatch });
+    items.push({ id: "m-orgreports", icon: "📊", t: "Company Reports", s: "Every company clean, by member", go: openOrgReports });
     items.push({ id: "m-chosts", icon: "🏠", t: "Hosts I Clean For", s: "Your host relationships", go: openCleanerHosts });
   }
   if (hasRole("host")) {
@@ -813,6 +876,243 @@ function renderHome() {
   items.push({ id: "m-damage", icon: "📸", t: "Damage Reports", s: "File and review reports", go: () => openDamage(null) });
   $("home-menu").innerHTML = items.map((i) => '<button class="menuitem" id="' + i.id + '"><span style="font-size:22px">' + i.icon + '</span><span class="grow"><b>' + i.t + '</b><span>' + i.s + '</span></span><span class="chev">›</span></button>').join("");
   items.forEach((i) => $(i.id).addEventListener("click", i.go));
+}
+
+
+/* ---------------- Dual track: supplies, SOPs, starter path, company ---------------- */
+function suppliesHtml(c) {
+  const s = c && c.supplies;
+  if (!s) return "";
+  const stock = (s.on_site_stock || []).length
+    ? '<div class="fact"><span>On site</span><b>' + esc(s.on_site_stock.join(", ")) + "</b></div>"
+    : '<div class="fact"><span>On site</span><b>Nothing recorded yet</b></div>';
+  const byo = s.bring_your_own === null || s.bring_your_own === undefined
+    ? "Not set yet"
+    : s.bring_your_own ? "You bring your own" : "Host stocks the home";
+  return '<div style="margin-top:14px"><h4 style="margin:0 0 8px;font-size:15px">Supplies for this clean</h4>' +
+    '<div class="factgrid">' + stock +
+    '<div class="fact"><span>Supplies</span><b>' + esc(byo) + "</b></div></div>" +
+    (s.note ? '<p class="small muted" style="margin:8px 0 0">' + esc(s.note) + "</p>" : "") + "</div>";
+}
+function sopsHtml(c) {
+  const sops = (c && c.org_sops) || [];
+  if (!sops.length) return "";
+  return '<div style="margin-top:14px"><h4 style="margin:0 0 8px;font-size:15px">Your company SOP</h4>' +
+    sops.map((s) => '<div class="card" style="margin-bottom:8px"><b style="font-size:14px">' + esc(s.title) + '</b>' +
+      (s.body ? '<p style="margin:6px 0 0;font-size:13px">' + esc(s.body) + "</p>" : "") +
+      '<p class="small muted" style="margin:8px 0 0">Reference only. The host checklist above is what completes this clean.</p></div>').join("") + "</div>";
+}
+
+let fxCalendarConnected = false;
+async function openStarter() {
+  show("scr-starter");
+  $("starter-steps").innerHTML = '<div class="empty">Loading your path</div>';
+  let data = null;
+  try {
+    if (state.live) data = await fn("GET", "/api/cleaners/me/starter-path");
+    else {
+      const me = fxMe();
+      const prof = me.cleaner_profile || {};
+      data = {
+        ready_to_accept: fxProgress[1] === "completed" && Boolean(prof) && Boolean(prof.service_area_city),
+        remaining: fxProgress[1] === "completed" ? [] : ["Finish Lesson 1 of The Suiter Standard"],
+        steps: [
+          { key: "verification", label: "Verify your identity", status: "complete", detail: "Your cleaner verification baseline is in place." },
+          { key: "lesson_1", label: "Finish Lesson 1 of The Suiter Standard", status: fxProgress[1] === "completed" ? "complete" : "pending", detail: fxProgress[1] === "completed" ? "Lesson 1 is complete." : "Lesson 1 is required before your first clean." },
+          { key: "profile", label: "Build your marketplace profile", status: "complete", detail: "Hosts can find you in the marketplace." },
+          { key: "service_area", label: "Set your service area", status: prof.service_area_city ? "complete" : "pending", detail: prof.service_area_city ? "Your service area is set." : "Add the city you clean in, on your profile." },
+          { key: "availability", label: "Connect a calendar for availability", status: fxCalendarConnected ? "complete" : "pending", detail: fxCalendarConnected ? "A calendar is connected." : "Connect a calendar so outside work blocks your availability." },
+          { key: "payout_setup", label: "Set up payouts", status: "pending", detail: "Finished cleans record as configuration pending until payouts connect, never lost." }
+        ]
+      };
+    }
+  } catch (e) { toast(friendlyErr(e)); }
+  if (!data) { $("starter-steps").innerHTML = '<div class="empty">Your path could not load.</div>'; return; }
+  state.starter = data;
+  $("starter-readiness").innerHTML = data.ready_to_accept
+    ? '<div class="card center"><b style="font-size:17px">You are ready to accept cleans</b><p class="muted" style="margin:6px 0 0">Every required step is done. New cleans wait in your queue.</p></div>'
+    : '<div class="card center"><b style="font-size:17px">Almost there</b><p class="muted" style="margin:6px 0 0">Still to do: ' + esc((data.remaining || []).join("; ") || "a few steps below") + "</p></div>";
+  $("starter-steps").innerHTML = data.steps.map((s, i) =>
+    '<div class="card"><div class="homhead"><div class="avatar" style="width:40px;height:40px;font-size:15px">' + (s.status === "complete" ? "✓" : String(i + 1)) + '</div><div class="grow"><b style="font-size:15px">' + esc(s.label) + '</b><span>' + esc(s.detail || "") + "</span></div>" +
+    (s.key === "lesson_1" && s.status !== "complete" ? '<button class="btn secondary" data-step="lesson">Start</button>' : "") +
+    (s.key === "availability" && s.status !== "complete" ? '<button class="btn secondary" data-step="calendar">Connect</button>' : "") +
+    "</div></div>").join("");
+  $("starter-steps").querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", async () => {
+    if (b.getAttribute("data-step") === "lesson") openStandard();
+    else {
+      if (state.live) {
+        try { await fn("POST", "/api/calendar/connections", { provider: "ics_generic", direction: "pull", feed_url: "https://example.com/calendar.ics", label: "My calendar" }); toast("Calendar connected"); }
+        catch (e) { toast(friendlyErr(e)); return; }
+      } else fxCalendarConnected = true;
+      openStarter();
+    }
+  }));
+}
+
+let fxOrgSops = [{ id: "fx-sop0", title: "Casey Crew turnover SOP", body: "Our own order of work, kept beside the host checklist." }];
+async function openOrg() {
+  show("scr-org");
+  $("org-body").innerHTML = '<div class="empty">Loading your company</div>';
+  let org = null;
+  try {
+    if (state.live) {
+      const mine = await fn("GET", "/api/cleaner-orgs");
+      if (mine.organizations && mine.organizations.length) {
+        const d = await fn("GET", "/api/cleaner-orgs/" + mine.organizations[0].id);
+        org = d.organization;
+      }
+    } else org = FX_ORG;
+  } catch (e) { toast(friendlyErr(e)); }
+  if (!org) {
+    $("org-body").innerHTML = '<div class="card"><h3 style="margin:0 0 6px;font-size:17px">Start your company</h3>' +
+      '<p class="muted" style="margin:0 0 12px">Already cleaning with a team, or bringing your own systems? A company keeps your roster, your SOPs, and your record in one place, on top of the same single account.</p>' +
+      '<label class="f" for="org-name">Company name</label><input class="f" id="org-name" placeholder="Your cleaning company">' +
+      '<button class="btn" id="org-create">Create the company</button></div>';
+    $("org-create").addEventListener("click", async () => {
+      const name = $("org-name").value.trim();
+      if (!name) { toast("Give the company a name first"); return; }
+      try {
+        if (state.live) { await fn("POST", "/api/cleaner-orgs", { name }); }
+        else { FX_ORG.name = name; }
+        toast("Company created"); openOrg();
+      } catch (e) { toast(friendlyErr(e)); }
+    });
+    return;
+  }
+  state.org = org;
+  const biz = org.business || {};
+  const bizLine = biz.status === "in_review" ? "In review" : biz.status === "verified" ? "Verified" : "Not submitted";
+  $("org-body").innerHTML =
+    '<div class="card"><h3 style="margin:0 0 2px;font-size:19px">' + esc(org.name || org.display_name) + '</h3>' +
+    '<p class="muted" style="margin:0">You are the ' + esc(org.my_role || "owner") + " · Team of " + esc(String(org.team_size || (org.roster || []).length || 1)) + "</p>" +
+    '<p style="margin:10px 0 0;font-size:14px">Business verification: <b>' + esc(bizLine) + '</b>. Your details are held for review; nothing shows as verified until the review team confirms it.</p></div>' +
+    '<div class="card" style="margin-top:14px"><h3 style="margin:0 0 10px;font-size:16px">Team roster</h3>' +
+    ((org.roster || []).map((m) => '<div class="homhead" style="margin-bottom:10px"><div class="avatar" style="width:38px;height:38px;font-size:14px">' + esc((m.display_name || "C").slice(0, 1)) + '</div><div class="grow"><b style="font-size:14px">' + esc(m.display_name || "Member") + '</b><span>' + esc(m.role) + " · Lesson 1 " + (m.lesson_1_completed ? "complete" : "not yet") + (m.verification ? " · Verification " + esc(String(m.verification.score_pct)) + "%" : "") + "</span></div></div>").join("") || '<p class="muted" style="margin:0">No roster yet.</p>') +
+    '<label class="f" for="org-invite-email">Invite a team member by email</label><input class="f" id="org-invite-email" placeholder="teammate@example.com">' +
+    '<button class="btn secondary" id="org-invite">Send the invite</button></div>' +
+    '<div class="card" style="margin-top:14px"><h3 style="margin:0 0 6px;font-size:16px">Your own SOPs</h3>' +
+    '<p class="small muted" style="margin:0 0 10px">Your procedures ride alongside the host checklist on your cleans. They never replace it: the host checklist is what completes a clean.</p>' +
+    '<div id="org-sops">' + fxOrgSops.map((s) => '<p style="margin:0 0 6px;font-size:14px"><b>' + esc(s.title) + "</b></p>").join("") + "</div>" +
+    '<label class="f" for="org-sop-title">SOP title</label><input class="f" id="org-sop-title" placeholder="Our turnover SOP">' +
+    '<label class="f" for="org-sop-body">What it says</label><textarea class="f" id="org-sop-body" placeholder="Your order of work"></textarea>' +
+    '<button class="btn secondary" id="org-sop-add">Add the SOP</button></div>' +
+    '<div class="card" style="margin-top:14px"><h3 style="margin:0 0 6px;font-size:16px">Business details</h3>' +
+    '<label class="f" for="org-legal">Legal business name</label><input class="f" id="org-legal" value="' + esc(biz.legal_business_name || "") + '">' +
+    '<label class="f" for="org-ein">EIN</label><input class="f" id="org-ein" placeholder="12-3456789">' +
+    '<button class="btn secondary" id="org-biz-save">Submit for review</button></div>' +
+    '<div class="card" style="margin-top:14px"><h3 style="margin:0 0 6px;font-size:16px">Hosts you already work with</h3>' +
+    '<p class="small muted" style="margin:0 0 10px">Bring your existing book with you. Invite a host you already clean for; the relationship forms when they accept.</p>' +
+    '<label class="f" for="org-host-email">Host email</label><input class="f" id="org-host-email" placeholder="host@example.com">' +
+    '<button class="btn secondary" id="org-host-invite">Invite the host</button></div>';
+  $("org-invite").addEventListener("click", async () => {
+    const email = $("org-invite-email").value.trim();
+    if (!email) { toast("Add an email first"); return; }
+    try {
+      if (state.live) await fn("POST", "/api/cleaner-orgs/" + org.id + "/invites", { email, role: "member" });
+      toast("Invite sent to " + email);
+    } catch (e) { toast(friendlyErr(e)); }
+  });
+  $("org-sop-add").addEventListener("click", async () => {
+    const title = $("org-sop-title").value.trim();
+    if (!title) { toast("Give the SOP a title first"); return; }
+    try {
+      if (state.live) await fn("POST", "/api/cleaner-orgs/" + org.id + "/sops", { title, body: $("org-sop-body").value.trim() });
+      else fxOrgSops.push({ id: "fx-sop" + Date.now(), title, body: $("org-sop-body").value.trim() });
+      toast("SOP added"); openOrg();
+    } catch (e) { toast(friendlyErr(e)); }
+  });
+  $("org-biz-save").addEventListener("click", async () => {
+    const legal = $("org-legal").value.trim(); const ein = $("org-ein").value.trim();
+    if (!legal || !ein) { toast("Legal name and EIN are both needed"); return; }
+    try {
+      if (state.live) await fn("PUT", "/api/cleaner-orgs/" + org.id + "/business", { legal_business_name: legal, ein });
+      else FX_ORG.business = { legal_business_name: legal, ein_last_two: ein.replace(/\D/g, "").slice(-2), status: "in_review", submitted_at: new Date().toISOString() };
+      toast("Submitted for review"); openOrg();
+    } catch (e) { toast(friendlyErr(e)); }
+  });
+  $("org-host-invite").addEventListener("click", async () => {
+    const email = $("org-host-email").value.trim();
+    if (!email) { toast("Add the host email first"); return; }
+    try {
+      if (state.live) await fn("POST", "/api/cleaner-host-invites", { host_email: email, organization_id: org.id });
+      toast("Invite sent to " + email);
+    } catch (e) { toast(friendlyErr(e)); }
+  });
+}
+
+async function openDispatch() {
+  show("scr-dispatch");
+  $("dispatch-list").innerHTML = '<div class="empty">Loading company cleans</div>';
+  let cleans = [];
+  let roster = (FX_ORG.roster || []);
+  try {
+    if (state.live) {
+      const mine = await fn("GET", "/api/cleaner-orgs");
+      if (mine.organizations && mine.organizations.length) {
+        const orgId = mine.organizations[0].id;
+        const d = await fn("GET", "/api/cleaner-orgs/" + orgId);
+        roster = d.organization.roster || [];
+        cleans = (await fn("GET", "/api/cleaner-orgs/" + orgId + "/cleans")).cleans || [];
+        state.orgId = orgId;
+      }
+    } else cleans = FX_MINE.filter((c) => c.organization_id);
+  } catch (e) { toast(friendlyErr(e)); }
+  if (!cleans.length) { $("dispatch-list").innerHTML = '<div class="card center"><p class="muted" style="margin:0">No company cleans yet. Cleans your company accepts will wait here for assignment.</p></div>'; return; }
+  $("dispatch-list").innerHTML = cleans.map((c) => {
+    const l = cleanListing(c);
+    return '<div class="card"><b style="font-size:15px">' + esc(l.title) + '</b>' +
+      '<p class="muted" style="margin:4px 0 10px">' + esc(c.scheduled_for || "To be set") + " · " + esc(c.status.replace(/_/g, " ")) + " · Performing: " + esc(c.performer_display_name || "not assigned yet") + "</p>" +
+      (c.status === "accepted" ? '<label class="f" for="dp-' + c.id + '">Assign to</label><select class="f" id="dp-' + c.id + '">' +
+        roster.map((m) => '<option value="' + esc(m.account_id) + '"' + (c.performer_account_id === m.account_id ? " selected" : "") + ">" + esc(m.display_name || "Member") + (m.lesson_1_completed ? "" : " (Lesson 1 not finished)") + "</option>").join("") +
+        '</select><button class="btn" data-assign="' + c.id + '">Assign this clean</button>' : "") + "</div>";
+  }).join("");
+  $("dispatch-list").querySelectorAll("[data-assign]").forEach((b) => b.addEventListener("click", async () => {
+    const id = b.getAttribute("data-assign");
+    const target = ($("dp-" + id) || {}).value;
+    try {
+      if (state.live) await fn("POST", "/api/cleans/" + id + "/assign", { account_id: target });
+      else { const c = FX_MINE.find((x) => x.id === id); if (c) { c.performer_account_id = target; c.performer_display_name = (roster.find((m) => m.account_id === target) || {}).display_name; } }
+      toast("Assigned. It is on their calendar now."); openDispatch();
+    } catch (e) { toast(friendlyErr(e)); }
+  }));
+}
+
+async function openOrgReports() {
+  show("scr-orgreports");
+  $("orgreports-body").innerHTML = '<div class="empty">Loading company reports</div>';
+  let data = null;
+  try {
+    if (state.live) {
+      const mine = await fn("GET", "/api/cleaner-orgs");
+      if (mine.organizations && mine.organizations.length) {
+        state.orgId = mine.organizations[0].id;
+        data = await fn("GET", "/api/cleaner-orgs/" + state.orgId + "/reports");
+      }
+    } else {
+      const rows = FX_MINE.filter((c) => c.organization_id).map((c) => ({ clean_id: c.id, listing_title: cleanListing(c).title, scheduled_for: c.scheduled_for, status: c.status, performer_display_name: "Casey Rivers", amount_cents: c.amount_offered_cents, payment_status: c.status === "completed" ? "configuration_pending" : null }));
+      data = { rows, totals: { cleans_total: rows.length, cleans_completed: rows.filter((r) => r.status === "completed").length, amount_recorded_cents: rows.reduce((s, r) => s + (r.amount_cents || 0), 0) } };
+    }
+  } catch (e) { toast(friendlyErr(e)); }
+  if (!data) { $("orgreports-body").innerHTML = '<div class="empty">No company yet. Create one from My Company first.</div>'; return; }
+  $("orgreports-body").innerHTML =
+    '<div class="card"><div class="factgrid"><div class="fact"><span>Cleans</span><b>' + esc(String(data.totals.cleans_total)) + '</b></div>' +
+    '<div class="fact"><span>Completed</span><b>' + esc(String(data.totals.cleans_completed)) + '</b></div>' +
+    '<div class="fact"><span>Recorded</span><b>' + money(data.totals.amount_recorded_cents) + "</b></div></div></div>" +
+    '<div class="stack" style="margin-top:14px">' +
+    (data.rows.map((r) => '<div class="card"><b style="font-size:14px">' + esc(r.listing_title || "A listing") + '</b><p class="muted" style="margin:4px 0 0">' + esc(r.scheduled_for || "") + " · " + esc(r.status.replace(/_/g, " ")) + " · " + esc(r.performer_display_name || "Unassigned") + (r.payment_status ? " · Pay: " + esc(r.payment_status.replace(/_/g, " ")) : "") + "</p></div>").join("") || '<div class="card center"><p class="muted" style="margin:0">No cleans recorded yet.</p></div>') +
+    '</div><button class="btn secondary" id="orgreports-export" style="margin-top:14px">Export the report (CSV)</button>';
+  $("orgreports-export").addEventListener("click", async () => {
+    try {
+      if (state.live && state.orgId) {
+        const res = await fetch(DEPLOY.apiBase + "/api/cleaner-orgs/" + state.orgId + "/reports/export", { headers: state.session && state.session.access_token ? { Authorization: "Bearer " + state.session.access_token } : {} });
+        if (!res.ok) throw new Error("Export failed (" + res.status + ")");
+        const blob = await res.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "suiter-org-cleans.csv"; a.click();
+        toast("Report exported");
+      } else toast("Report ready: " + data.rows.length + " cleans");
+    } catch (e) { toast(friendlyErr(e)); }
+  });
 }
 
 /* ---------------- Queue (swipe-style) ---------------- */
@@ -960,6 +1260,7 @@ function renderCleanDetail() {
     '<h3 style="margin:12px 0 2px;font-size:20px">' + esc(l.title) + '</h3><p class="muted" style="margin:0">' + esc(l.city) + " · Hosted by " + esc(l.host_name) + "</p>" +
     (c.notes ? '<p style="margin:12px 0 0;font-size:14px">' + esc(c.notes) + "</p>" : "") +
     '<div class="factgrid" style="margin-top:14px"><div class="fact"><span>Date</span><b>' + esc(c.scheduled_for || "To be set") + '</b></div><div class="fact"><span>Pay</span><b>' + money(c.amount_offered_cents) + "</b></div></div>" +
+    suppliesHtml(c) + sopsHtml(c) +
     '<div class="stack" style="margin-top:16px">' + actions + "</div></div></div>" +
     '<div id="cd-extra" style="margin-top:14px"></div>';
   const on = (id, f) => { const el = $(id); if (el) el.addEventListener("click", f); };
@@ -1047,6 +1348,7 @@ function renderChecklistRoom(cleanId) {
   const all = state.checklist.items;
   const done = all.filter((i) => i.state !== "pending").length;
   box.innerHTML =
+    (state.clean ? sopsHtml(state.clean) : "") +
     '<p class="muted small" style="margin:0 0 8px">Room ' + (state.roomIdx + 1) + " of " + rooms.length + " · " + done + " of " + all.length + ' items done</p>' +
     '<div class="progress" style="margin-bottom:14px"><i style="width:' + Math.round((done / all.length) * 100) + '%"></i></div>' +
     '<div class="card"><h3 style="margin:0 0 4px;font-size:19px">' + esc(room) + "</h3>" +
@@ -1322,16 +1624,42 @@ async function openMarket() {
   show("scr-market");
   $("market-list").innerHTML = '<div class="empty">Loading cleaners</div>';
   let rows = FX_CLEANERS;
-  if (state.live) { try { rows = (await fn("GET", "/api/cleaners")).cleaners || []; } catch (e) { toast(friendlyErr(e)); rows = []; } }
-  if (!rows.length) { $("market-list").innerHTML = '<div class="card center"><p class="muted" style="margin:0">No cleaners are listed yet.</p></div>'; return; }
-  $("market-list").innerHTML = rows.map((c) => '<div class="card"><div class="homhead"><div class="avatar" style="width:44px;height:44px;font-size:17px">' + esc((c.display_name || "C").slice(0, 1)) + '</div><div class="grow"><b style="font-size:16px">' + esc(c.display_name) + '</b><span>' + esc(c.operator_type || "solo") + (c.service_area_city ? " · " + esc(c.service_area_city) : "") + '</span></div></div>' +
+  let orgs = FX_MARKET_ORGS;
+  if (state.live) { try { const d = await fn("GET", "/api/cleaners"); rows = d.cleaners || []; orgs = d.organizations || []; } catch (e) { toast(friendlyErr(e)); rows = []; orgs = []; } }
+  if (!rows.length && !orgs.length) { $("market-list").innerHTML = '<div class="card center"><p class="muted" style="margin:0">No cleaners are listed yet.</p></div>'; return; }
+  const orgCards = orgs.map((o) => '<div class="card"><div class="homhead"><div class="avatar" style="width:44px;height:44px;font-size:17px">' + esc((o.display_name || "C").slice(0, 1)) + '</div><div class="grow"><b style="font-size:16px">' + esc(o.display_name) + '</b><span>Company · Team of ' + esc(String(o.team_size || 1)) + (o.service_area && o.service_area.city ? " · " + esc(o.service_area.city) : "") + '</span></div></div>' +
+    (o.bio ? '<p style="margin:10px 0 0;font-size:14px">' + esc(o.bio) + "</p>" : "") +
+    ((o.abilities || []).length ? '<div class="chips">' + o.abilities.map((a) => '<span class="chip">' + esc(a) + "</span>").join("") + "</div>" : "") +
+    (o.reviews_rollup ? '<p class="small muted" style="margin:10px 0 0">' + esc(o.reviews_rollup.label) + ": " + esc(String(o.reviews_rollup.cleans_completed)) + " cleans completed" + (o.reviews_rollup.overall_rating !== null && o.reviews_rollup.overall_rating !== undefined ? ", overall rating " + esc(String(o.reviews_rollup.overall_rating)) : "") + "</p>" : "") + "</div>").join("");
+  $("market-list").innerHTML = orgCards + rows.map((c) => '<div class="card"><div class="homhead"><div class="avatar" style="width:44px;height:44px;font-size:17px">' + esc((c.display_name || "C").slice(0, 1)) + '</div><div class="grow"><b style="font-size:16px">' + esc(c.display_name) + '</b><span>' + esc(c.operator_label || (c.operator_type === "team" ? "Team" : c.operator_type === "company" ? "Company" : "Solo cleaner")) + (c.team_size ? " · Team of " + esc(String(c.team_size)) : "") + (c.service_area_city ? " · " + esc(c.service_area_city) : (c.service_area && c.service_area.city ? " · " + esc(c.service_area.city) : "")) + '</span></div></div>' +
     (c.bio ? '<p style="margin:10px 0 0;font-size:14px">' + esc(c.bio) + "</p>" : "") +
     ((c.abilities || []).length ? '<div class="chips">' + c.abilities.map((a) => '<span class="chip">' + esc(a) + "</span>").join("") + "</div>" : "") +
     ((c.certifications || []).length ? '<div style="margin-top:10px">' + c.certifications.map((ct) => '<span class="pill ' + (ct.display_status === "verified" ? "verified" : "in_progress") + '">' + esc(ct.name) + ": " + esc(ct.display_status) + "</span> ").join("") + "</div>" : "") +
-    '<p class="small muted" style="margin:10px 0 0">Suiter Standard: ' + (c.standard ? c.standard.lessons_completed + " of " + c.standard.lessons_total + " lessons" : "not started") + "</p></div>").join("");
+    '<p class="small muted" style="margin:10px 0 0">Suiter Standard: ' + (c.standard ? c.standard.lessons_completed + " of " + c.standard.lessons_total + " lessons" : "not started") + "</p>" +
+    (c.reviews ? '<p class="small muted" style="margin:6px 0 0">' + esc(c.reviews.label) + ": " + esc(String(c.reviews.cleans_completed)) + " cleans completed" + (c.reviews.overall_rating !== null && c.reviews.overall_rating !== undefined ? ", overall rating " + esc(String(c.reviews.overall_rating)) : "") + "</p>" : "") + "</div>").join("");
+}
+let fxCerts = [{ label: "Short-term rental cleaning certificate", issuer: "Suiter", display_status: "unverified" }];
+function renderPfCerts() {
+  const certs = (state.live && state.me && state.me.cleaner_profile && state.me.cleaner_profile.certifications) || fxCerts;
+  $("pf-certs").innerHTML = certs.length
+    ? certs.map((ct) => '<p style="margin:0 0 6px;font-size:14px"><b>' + esc(ct.label || ct.name) + '</b> <span class="pill ' + (ct.display_status === "verified" ? "verified" : "in_progress") + '">' + esc(ct.display_status || "unverified") + "</span></p>").join("")
+    : '<p class="small muted" style="margin:0">No certifications yet.</p>';
 }
 function openProfile() {
   const p = (state.me && state.me.cleaner_profile) || {};
+  renderPfCerts();
+  const addBtn = $("pf-cert-add");
+  if (addBtn) addBtn.onclick = async () => {
+    const label = $("pf-cert-label").value.trim();
+    if (!label) { toast("Name the certification first"); return; }
+    try {
+      if (state.live) { const d = await fn("POST", "/api/cleaners/me/certifications", { label, issuer: $("pf-cert-issuer").value.trim() }); if (state.me && state.me.cleaner_profile) { state.me.cleaner_profile.certifications = (state.me.cleaner_profile.certifications || []).concat([d.certification]); } }
+      else fxCerts.push({ label, issuer: $("pf-cert-issuer").value.trim(), display_status: "unverified" });
+      $("pf-cert-label").value = ""; $("pf-cert-issuer").value = "";
+      toast("Submitted. It shows as unverified until review.");
+      renderPfCerts();
+    } catch (e) { toast(friendlyErr(e)); }
+  };
   $("pf-type").value = p.operator_type || "solo";
   $("pf-abilities").value = (p.abilities || []).join("\n");
   $("pf-area").value = p.service_area_city || "";
