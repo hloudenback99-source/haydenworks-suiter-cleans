@@ -1,5 +1,5 @@
 /* Suiter Stays shell service worker: app-shell caching only. */
-const CACHE = "suiter-cleans-v0.1.2";
+const CACHE = "suiter-cleans-v0.1.3";
 const SHELL = [
   "./",
   "./index.html",
