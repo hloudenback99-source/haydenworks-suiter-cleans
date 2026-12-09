@@ -608,9 +608,9 @@
      reviewed before the function is wired.
    ================================================================ */
 const DEPLOY = {
-  supabaseUrl: "https://fafowzslfscgtahqokpu.supabase.co",
-  supabaseAnonKey: "sb_publishable_PNEFTDNzwf0b5Waecour_w_GMhFV12t",
-  apiBase: "https://fafowzslfscgtahqokpu.supabase.co/functions/v1/suiter-stays"
+  supabaseUrl: "https://cepslyfnpoahulkqprqo.supabase.co",
+  supabaseAnonKey: "sb_publishable_p5g2nOGkA2IAKr14JfY9IQ_OYY9-A7j",
+  apiBase: "https://cepslyfnpoahulkqprqo.supabase.co/functions/v1/suiter-stays"
 };
 
 const $ = (id) => document.getElementById(id);
@@ -744,6 +744,7 @@ function toast(msg) {
 }
 function friendlyErr(e) {
   if (e && e.code === "lesson_1_required") return "Complete Lesson 1 of The Suiter Standard first. It takes about five minutes.";
+  if (e && e.code === "account_not_bootstrapped") return "Your account setup is not finished yet. Open Feeds to finish setting up your account, then come back here.";
   return (e && e.message) || "Something went wrong";
 }
 
