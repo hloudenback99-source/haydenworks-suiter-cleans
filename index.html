@@ -616,6 +616,31 @@ const DEPLOY = {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = (cents) => "$" + (Number(cents || 0) / 100).toFixed(2);
+/* In-flight guard for primary actions. The first click disables the
+   button and shows a busy label until the action settles, so a slow
+   response cannot look like a dead click or submit the same action
+   twice. Buttons with element children are disabled without changing
+   their markup. */
+function guard(btn, fn) {
+  if (!btn || btn.disabled) return;
+  const plainText = btn.children.length === 0;
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.setAttribute("aria-busy", "true");
+  if (plainText) btn.textContent = "One moment...";
+  const done = () => {
+    btn.disabled = false;
+    btn.removeAttribute("aria-busy");
+    if (plainText) btn.textContent = label;
+  };
+  let result;
+  try { result = fn(); } catch (e) { done(); throw e; }
+  if (result && typeof result.then === "function") result.then(done, done);
+  else done();
+}
+function guarded(fn) {
+  return function (event) { guard(event && event.currentTarget, fn); };
+}
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const DOW = ["Su","Mo","Tu","We","Th","Fr","Sa"];
 
@@ -1822,22 +1847,22 @@ function renderLessonPage() {
   const on = (id, f) => { const el = $(id); if (el) el.addEventListener("click", f); };
   on("ls-next", () => { state.lessonPage++; renderLessonPage(); });
   on("ls-back", () => { state.lessonPage--; renderLessonPage(); });
-  on("ls-complete", async () => {
+  on("ls-complete", (event) => guard(event.currentTarget, async () => {
     try {
       if (state.live) await fn("POST", "/api/standard/lessons/" + l.n + "/complete", {});
       else { fxProgress[l.n] = "completed"; if (state.me) state.me.standard = fxStandardSummary(); }
       toast("Lesson " + l.n + " complete");
       openStandard();
     } catch (e) { toast(friendlyErr(e)); }
-  });
-  on("ls-skip", async () => {
+  }));
+  on("ls-skip", (event) => guard(event.currentTarget, async () => {
     try {
       if (state.live) await fn("POST", "/api/standard/lessons/" + l.n + "/skip", {});
       else fxProgress[l.n] = "skipped";
       toast("Skipped. It will show as a missing achievement until you finish it.");
       openStandard();
     } catch (e) { toast(friendlyErr(e)); }
-  });
+  }));
 }
 
 /* ---------------- Calendar ---------------- */
@@ -1893,19 +1918,19 @@ function init() {
   $("landing-roles").addEventListener("click", (e) => { e.preventDefault(); show("scr-role"); });
   $("goto-login").addEventListener("click", (e) => { e.preventDefault(); show("scr-login"); });
   $("goto-signup").addEventListener("click", (e) => { e.preventDefault(); show("scr-role"); });
-  $("su-go").addEventListener("click", doSignup);
-  $("li-go").addEventListener("click", doLogin);
+  $("su-go").addEventListener("click", guarded(doSignup));
+  $("li-go").addEventListener("click", guarded(doLogin));
   $("inv-byo").addEventListener("click", () => { state.byo = !state.byo; $("inv-byo").classList.toggle("on", state.byo); });
-  $("inv-save").addEventListener("click", saveInventory);
-  $("dmg-go").addEventListener("click", submitDamage);
+  $("inv-save").addEventListener("click", guarded(saveInventory));
+  $("dmg-go").addEventListener("click", guarded(submitDamage));
   $("maint-new").addEventListener("click", () => openTicketNew());
   $("maint-export").addEventListener("click", exportMaintenance);
-  $("tk-go").addEventListener("click", submitTicket);
-  $("rq-go").addEventListener("click", submitRequest);
+  $("tk-go").addEventListener("click", guarded(submitTicket));
+  $("rq-go").addEventListener("click", guarded(submitRequest));
   $("tpl-add-room").addEventListener("click", () => { state.tplRooms.push({ name: "", items: [] }); renderTemplate(); });
-  $("tpl-save").addEventListener("click", saveTemplate);
+  $("tpl-save").addEventListener("click", guarded(saveTemplate));
   $("pf-listed").addEventListener("click", () => { state.pfListed = !state.pfListed; $("pf-listed").classList.toggle("on", state.pfListed); });
-  $("pf-save").addEventListener("click", saveProfile);
+  $("pf-save").addEventListener("click", guarded(saveProfile));
   $("cal-prev").addEventListener("click", () => { state.calMonth = new Date(state.calMonth.getFullYear(), state.calMonth.getMonth() - 1, 1); renderCalendar(); });
   $("cal-next").addEventListener("click", () => { state.calMonth = new Date(state.calMonth.getFullYear(), state.calMonth.getMonth() + 1, 1); renderCalendar(); });
   show("scr-landing");
