@@ -253,9 +253,9 @@
       <h2 style="margin:0 0 4px">Welcome back</h2>
       <p class="muted small" style="margin:0">Log in with the same email and password you use on every Suiter Stays surface.</p>
       <label class="f" for="li-email">Email</label>
-      <input class="f" id="li-email" type="email" autocomplete="email" placeholder="you@example.com">
+      <input class="f" id="li-email" type="email" autocomplete="off" placeholder="you@example.com">
       <label class="f" for="li-pass">Password</label>
-      <input class="f" id="li-pass" type="password" autocomplete="current-password" placeholder="Your password">
+      <input class="f" id="li-pass" type="password" autocomplete="new-password" placeholder="Your password">
       <div style="height:18px"></div>
       <button class="btn" id="li-go">Log in</button>
       <p class="small muted center" style="margin:14px 0 0">New here? <a href="#" id="goto-signup">Create an account</a></p>
@@ -733,6 +733,29 @@ const FX_LESSONS = [
   { n: 5, title: "Inventory, Linens, and Handoffs", subtitle: "Counts, linens, and the handoff", required: false, content_status: "full", pages: [ { title: "The count is a promise", body: "Inventory looks like counting. It is really a promise. The count you submit is the count the host plans around and the next cleaner walks in expecting. A true count, even a low one, keeps the whole chain working. A hopeful count breaks it two cleans later, in front of a guest. This lesson is about keeping the count true and the handoff clean." }, { title: "Expected versus counted", body: "Every clean shows what the home should hold: linens, towels, and restock supplies, at their expected levels. Count what is actually there and submit the counted number, not the expected one. The gap between the two is not your failure. It is the information the host needs, and reporting it is the job." }, { title: "Shortages reported the same day", body: "A short count reported early is a small problem: the host restocks, the next clean is covered, no guest ever knows. A short count discovered by a guest is a big one. So shortages go in the same day, inside the clean, before you complete it. Never borrow from one listing to cover another, and never quietly lower the standard to make a short count look full." }, { title: "The bring-your-own toggle", body: "Some cleaners bring their own supplies, and some listings are stocked for exactly that. The bring-your-own toggle on the clean says which way this home works. When it is on, your kit covers the cleaning supplies and the on-site stock is for restock only. When it is off, work from the home's supplies and report what runs low. Either way, the toggle is set before you arrive, so read it before you pack." }, { title: "Linens offsite: what leaves", body: "When linens leave the home for laundry, the handoff starts with a record: what left, how many, and from which clean. Bag by listing, never mixed with another home's linens, and note anything stained or damaged before it goes, so the laundry is never blamed for what a stay did. What leaves unnamed comes back uncounted, and uncounted linens are how counts drift." }, { title: "Linens returning: closing the loop", body: "Laundry comes back to a count, not a glance. Count it in, check it against what left, and put it back at its levels: beds' worth ready, towels at their stations, spares stored where the listing keeps them. If the return is short or something came back damaged, report it that day, the same as any shortage. The loop is closed only when the record and the shelf agree." }, { title: "The handoff to the next clean", body: "Every clean ends by setting up the next one. Restock items the next turnover depends on are filled or flagged, laundry in motion is recorded, and anything unusual about the home is in the report where the next cleaner will see it. You may never meet the cleaner who follows you. The record is how you hand them the home." } ] },
   { n: 6, title: "The Suiter Standard: The Baseline", subtitle: "The baseline, end to end", required: false, content_status: "full", pages: [ { title: "The baseline, stated plainly", body: "This is the whole standard on one path: the platform's definition of a finished turnover. Everything in Lessons 1 to 5 gathers here. A clean that meets this lesson, line by line, is a Suiter clean, in any home, in any city, by any cleaner. Completing this lesson is the baseline credential hosts look for first on a cleaner's profile." }, { title: "Entry state", body: "The home is entered the way the listing directs, at the time the clean sets, and its arrival state is on the record: walkthrough done before any cleaning, damage and left-behind items reported with photos, slow work started first. Nothing about the home's condition is a surprise to the host after your walkthrough, because you were their eyes in the home." }, { title: "Room states", body: "Every room is at its listing photo state. Beds made to the bedroom standard, bathrooms shining and stocked, the kitchen clean inside and out with trash sealed and gone, living spaces reset, the entry finished last and left clean. Each room worked top to bottom, dry to wet, restocked as it was finished. A room is done when the guest-ready test passes in it, not when time runs out in it." }, { title: "The photo set", body: "Every photo item on the checklist carries one true photo of the finished item: whole item in frame, room light, no filters, counts readable where counts are the point. The photo set tells the story of the clean without a word of explanation. A flagged photo has been answered with a clearer photo or a fixed item, never with an argument." }, { title: "Inventory state", body: "The counts are true. Expected versus counted is reported, shortages are in the same day, linens that left are recorded and linens that returned are counted back to their levels, and the bring-your-own state of the home matches its toggle. The next clean can start from your record without a single guess." }, { title: "Report state", body: "The clean was started on arrival and completed on site, and the report is the whole truth in one place: checklist, photos, counts, damage and maintenance where they exist, and flags raised early where the job outgrew the clean. The host learns nothing about this clean later that the report did not already say." }, { title: "The guest-ready test, one last time", body: "Stand at the front door. Beds made and even. Surfaces clear and dry. Floors clean underfoot. Towels folded the same way in every bathroom. Smell neutral and fresh. The home feels the way it felt in its listing photos on their best day. If anything would make you pause as a guest, it is not the baseline yet. Fix it now, while fixing it is still easy." }, { title: "The standard does not bend", body: "Windows get short. Stays run late. Products run out. The baseline does not bend for any of it. When a clean cannot reach the standard, the standard's answer is a flag and a message, early and honest, so the host can act: more time, more hands, or a repair first. Consistency is the product Suiter Stays sells. Hold the line the same way in every home, every time, and your record will say what this lesson says: this cleaner is the baseline." } ] }
 ];
+/* Lesson 1 knowledge checks (Amendment B): the same four
+   questions the function serves for Lesson 1, with their answer
+   keys, so preview mode grades exactly the way live mode does.
+   A wrong answer shows the lesson line the question came from
+   and allows a retry; it is a standard, not a trap. */
+FX_LESSONS[0].checks = [
+  { question: "A checkout creates a clean. Where does it appear?",
+    options: ["In your Cleans queue, with the date, the home, and the pay offered.", "In a text message from the host.", "On the guest's profile page."],
+    correct: 0,
+    source: "A checkout creates a clean. The clean appears in your queue on Cleans, with the date, the home, and the pay offered." },
+  { question: "When is a checklist item done?",
+    options: ["When the room looks fine overall.", "When it is truly done, not almost done. If it asks for a photo, the photo is part of the item.", "When you run out of time on the clean."],
+    correct: 1,
+    source: "An item checks off when it is truly done, not when it is almost done. If an item asks for a photo, the photo is part of the item." },
+  { question: "Before you mark a clean complete, what do you do?",
+    options: ["Stand at the front door, run the guest-ready test, and fix anything that would make a guest pause.", "Lock up and file the report from the car.", "Message the host and ask them to inspect it."],
+    correct: 0,
+    source: "Before you mark a clean complete, stand at the front door and look at the home the way the next guest will. If anything would make you pause as a guest, fix it now, while fixing it is still easy." },
+  { question: "You find damage in a home. What is the move?",
+    options: ["Clean around it and say nothing.", "Charge the guest for it directly.", "File a damage report with photos in the app, and tell the host early."],
+    correct: 2,
+    source: "File a damage report with photos against the listing, open a maintenance ticket for anything broken, and count inventory honestly. Early and honest beats late and quiet, every time." },
+];
 let fxProgress = { 1: "not_started" };
 let fxDamage = [];
 let fxInventory = null;
@@ -760,7 +783,7 @@ async function fn(method, path, body) {
   if (state.session && state.session.access_token) headers.Authorization = "Bearer " + state.session.access_token;
   const res = await fetch(DEPLOY.apiBase + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) { const e = new Error(data.detail || data.error || ("Request failed (" + res.status + ")")); e.code = data.error; e.status = res.status; throw e; }
+  if (!res.ok) { const e = new Error(data.detail || data.error || ("Request failed (" + res.status + ")")); e.code = data.error; e.status = res.status; e.data = data; throw e; }
   return data;
 }
 function toast(msg) {
@@ -826,9 +849,52 @@ function fixtureEnter() {
   state.live = false;
   enterApp(fxMe());
 }
+/* Session persistence (full polish pass): the shape Hosts has
+   carried since its polish pass. The session survives a reload
+   or a full navigation and is cleared on logout. */
+const CLEANS_SESSION_KEY = "suiter_cleans_session";
+function saveCleansSession(session) {
+  if (!session || !session.access_token) return;
+  try {
+    localStorage.setItem(CLEANS_SESSION_KEY, JSON.stringify({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token || null,
+    }));
+  } catch (e) { /* storage unavailable: the in-memory session still works */ }
+}
+function savedCleansSession() {
+  try {
+    const raw = localStorage.getItem(CLEANS_SESSION_KEY);
+    const saved = raw ? JSON.parse(raw) : null;
+    return saved && saved.access_token ? saved : null;
+  } catch (e) { return null; }
+}
+function clearCleansSession() {
+  try { localStorage.removeItem(CLEANS_SESSION_KEY); } catch (e) { /* nothing to clear */ }
+}
+async function restoreCleansSession() {
+  const saved = savedCleansSession();
+  if (!saved) return;
+  try {
+    await liveEnter({ access_token: saved.access_token, refresh_token: saved.refresh_token });
+    return;
+  } catch (e) {
+    if (saved.refresh_token) {
+      try {
+        const refreshed = await authPost("/auth/v1/token?grant_type=refresh_token", { refresh_token: saved.refresh_token });
+        await liveEnter(refreshed);
+        return;
+      } catch (refreshError) { /* fall through to a clean signed-out state */ }
+    }
+  }
+  state.session = null;
+  state.me = null;
+  clearCleansSession();
+}
 async function liveEnter(session) {
   state.live = true;
   state.session = session;
+  saveCleansSession(session);
   const raw = await fn("GET", "/api/me");
   if (!raw || !raw.account) {
     const e = new Error("account_not_bootstrapped");
@@ -880,6 +946,13 @@ function doLogout() {
   state.session = null;
   state.me = null;
   state.clean = null;
+  clearCleansSession();
+  /* The next person at this browser never sees the previous
+     account's credentials (full polish pass): the login fields
+     are emptied on logout, and the password field no longer
+     offers the browser's saved current password. */
+  $("li-email").value = "";
+  $("li-pass").value = "";
   show("scr-landing");
   toast("Logged out");
 }
@@ -1383,6 +1456,21 @@ async function showReport(id) {
     const s = data.report.summary || {};
     let html = '<div class="card"><h3 style="margin:0 0 8px;font-size:17px">Clean report</h3>' +
       '<div class="factgrid"><div class="fact"><span>Items</span><b>' + (s.items_total || 0) + '</b></div><div class="fact"><span>Checked</span><b>' + (s.items_checked || 0) + '</b></div><div class="fact"><span>In review</span><b>' + (s.items_pending_review || 0) + '</b></div><div class="fact"><span>Payment</span><b>' + esc(data.payment ? data.payment.status.replace(/_/g, " ") : "none") + " " + (data.payment ? money(data.payment.amount_cents) : "") + "</b></div></div>";
+    /* The inventory count rides the report summary (full polish
+       pass), so the host reading this report sees the counts the
+       cleaner saved, not only that a count exists. */
+    if (s.inventory) {
+      const inv = s.inventory;
+      const invItems = inv.items || [];
+      const invLinen = inv.linen || {};
+      html += '<div style="margin-top:14px"><h4 style="margin:0 0 4px;font-size:15px">Inventory count</h4>' +
+        (invItems.length
+          ? invItems.map((i) => '<div class="evrow"><span>' + esc(i.label || i.name || "") + '</span><span class="when">counted ' + (i.counted == null ? 0 : i.counted) + (i.expected != null ? " of " + i.expected : "") + "</span></div>").join("")
+          : '<p class="muted small" style="margin:0">No supply items counted.</p>') +
+        '<p class="muted small" style="margin:8px 0 0">Linen on site ' + (invLinen.on_site || 0) + " · offsite " + (invLinen.offsite != null ? invLinen.offsite : (invLinen.taken_offsite || 0)) + " · returned " + (invLinen.returned || 0) +
+        (inv.bring_your_own ? " · cleaner brought their own supplies" : "") +
+        (inv.offsite_laundry_status && inv.offsite_laundry_status !== "none" ? " · laundry " + esc(String(inv.offsite_laundry_status).replace(/_/g, " ")) : "") + "</p></div>";
+    }
     // The post-clean checkpoint: the host of this clean confirms how
     // the guest left the home, against what the cleaner found. It
     // feeds the guest's Cleanup style line under the review rules.
@@ -1513,11 +1601,13 @@ async function openInventory(cleanId) {
     else inv = fxInventory;
   } catch (e) { /* first count */ }
   const items = (inv && inv.items) || [ { label: "Bath towels", expected: 8, counted: 0 }, { label: "Hand towels", expected: 8, counted: 0 }, { label: "Washcloths", expected: 8, counted: 0 }, { label: "Toilet paper rolls", expected: 6, counted: 0 } ];
-  $("inv-items").innerHTML = items.map((i, ix) => '<div class="numrow"><div class="grow"><b style="font-size:15px">' + esc(i.label) + '</b><div class="small muted">Expected ' + (i.expected == null ? "not set" : i.expected) + '</div></div><input type="number" min="0" data-inv="' + ix + '" value="' + (i.counted || 0) + '"></div>').join("");
-  $("inv-items")._items = items;
+  /* Stored rows carry the name field; the shell's own draft
+     shape carries label. Read either (full polish pass). */
+  $("inv-items").innerHTML = items.map((i, ix) => '<div class="numrow"><div class="grow"><b style="font-size:15px">' + esc(i.label || i.name || "") + '</b><div class="small muted">Expected ' + (i.expected == null ? "not set" : i.expected) + '</div></div><input type="number" min="0" data-inv="' + ix + '" value="' + (i.counted || 0) + '"></div>').join("");
+  $("inv-items")._items = items.map((i) => Object.assign({}, i, { label: i.label || i.name || "" }));
   const linen = (inv && inv.linen) || {};
   $("inv-linen-onsite").value = linen.on_site || 0;
-  $("inv-linen-offsite").value = linen.offsite || 0;
+  $("inv-linen-offsite").value = linen.offsite != null ? linen.offsite : (linen.taken_offsite || 0);
   $("inv-linen-returned").value = linen.returned || 0;
   state.byo = !!(inv && inv.bring_your_own);
   $("inv-byo").classList.toggle("on", state.byo);
@@ -1535,7 +1625,7 @@ async function saveInventory() {
     offsite_laundry_status: $("inv-laundry").value
   };
   try {
-    if (state.live) await fn("PUT", "/api/cleans/" + invCleanId + "/inventory", body);
+    if (state.live) await fn("POST", "/api/cleans/" + invCleanId + "/inventory", body);
     else fxInventory = Object.assign({ clean_request_id: invCleanId }, body);
     toast("Inventory saved");
     openClean(invCleanId, "scr-mine");
@@ -1743,7 +1833,13 @@ async function openMarket() {
 }
 let fxCerts = [{ label: "Short-term rental cleaning certificate", issuer: "Suiter", display_status: "unverified" }];
 function renderPfCerts() {
-  const certs = (state.live && state.me && state.me.cleaner_profile && state.me.cleaner_profile.certifications) || fxCerts;
+  /* Live mode renders only the cleaner's real certifications
+     (full polish pass): the fixture certificate is preview-only
+     sample data, and a live profile with none entered shows the
+     honest empty state below, never the sample. */
+  const certs = state.live
+    ? ((state.me && state.me.cleaner_profile && state.me.cleaner_profile.certifications) || [])
+    : fxCerts;
   $("pf-certs").innerHTML = certs.length
     ? certs.map((ct) => '<p style="margin:0 0 6px;font-size:14px"><b>' + esc(ct.label || ct.name) + '</b> <span class="pill ' + (ct.display_status === "verified" ? "verified" : "in_progress") + '">' + esc(ct.display_status || "unverified") + "</span></p>").join("")
     : '<p class="small muted" style="margin:0">No certifications yet.</p>';
@@ -1822,6 +1918,8 @@ async function openLesson(n) {
     }
     else { const all = await getLessons(); lesson = all.find((l) => l.n === n); }
     state.lesson = lesson; state.lessonPage = 0;
+    state.lessonChecks = {};
+    state.lessonCheckMissed = {};
     $("lesson-head").textContent = "Lesson " + n;
     show("scr-lesson");
     renderLessonPage();
@@ -1830,30 +1928,89 @@ async function openLesson(n) {
 function renderLessonPage() {
   const l = state.lesson; if (!l) return;
   const pages = l.pages || [];
+  const checks = l.checks || [];
+  /* "Check your standard" (Amendment B): lessons that carry
+     checks gain one more step after the last page. Completion
+     records only when every check is answered correctly; a
+     wrong answer shows the lesson line the question came from
+     and allows a retry. Lessons without checks are untouched. */
+  const onCheckStep = checks.length > 0 && state.lessonPage >= pages.length;
   const page = pages[Math.min(state.lessonPage, pages.length - 1)] || { title: l.title, body: "" };
-  const last = state.lessonPage >= pages.length - 1;
-  $("lesson-body").innerHTML = '<p class="muted small" style="margin:0">' + esc(l.title) + (l.content_status === "draft" ? ' · <span class="pill in_progress">Draft</span>' : "") + '</p>' +
-    '<h3 style="margin:8px 0 10px;font-size:20px">' + esc(page.title) + '</h3><p style="margin:0;font-size:15px;line-height:1.55">' + esc(page.body) + "</p>";
-  $("lesson-dots").innerHTML = pages.map((p, ix) => '<i class="' + (ix === state.lessonPage ? "on" : "") + '"></i>').join("");
+  const last = state.lessonPage >= pages.length - 1 && !onCheckStep;
+  if (onCheckStep) {
+    const picks = state.lessonChecks || {};
+    const missed = state.lessonCheckMissed || {};
+    $("lesson-body").innerHTML = '<p class="muted small" style="margin:0">' + esc(l.title) + '</p>' +
+      '<h3 style="margin:8px 0 10px;font-size:20px">Check your standard</h3>' +
+      '<p class="muted small" style="margin:0 0 12px">Four questions from this lesson. Each one has to be right to finish. Miss one and the line it came from shows underneath, so you can re-read and try again.</p>' +
+      checks.map((c, qi) =>
+        '<div style="margin:0 0 16px"><p style="margin:0 0 8px;font-size:15px"><b>' + (qi + 1) + ". " + esc(c.question) + "</b></p>" +
+        c.options.map((o, oi) =>
+          '<button class="radiorow' + (picks[qi] === oi ? " on" : "") + '" data-check-q="' + qi + '" data-check-o="' + oi + '" style="width:100%;text-align:left;margin:0 0 6px"><span>' + esc(o) + "</span></button>"
+        ).join("") +
+        (missed[qi] ? '<p class="small" style="margin:4px 0 0;color:#9a3b12">Not yet. From the lesson: ' + esc(missed[qi]) + "</p>" : "") +
+        "</div>"
+      ).join("");
+  } else {
+    $("lesson-body").innerHTML = '<p class="muted small" style="margin:0">' + esc(l.title) + (l.content_status === "draft" ? ' · <span class="pill in_progress">Draft</span>' : "") + '</p>' +
+      '<h3 style="margin:8px 0 10px;font-size:20px">' + esc(page.title) + '</h3><p style="margin:0;font-size:15px;line-height:1.55">' + esc(page.body) + "</p>";
+  }
+  $("lesson-dots").innerHTML = pages.map((p, ix) => '<i class="' + (ix === Math.min(state.lessonPage, pages.length - 1) ? "on" : "") + '"></i>').join("");
   let actions = "";
-  if (!last) actions += '<button class="btn" id="ls-next">Next page</button>';
+  if (onCheckStep) {
+    if (l.status !== "completed") actions += '<button class="btn" id="ls-complete">Finish lesson</button>';
+    else actions += '<div class="okbox center">Lesson complete</div>';
+  } else if (!last) actions += '<button class="btn" id="ls-next">Next page</button>';
   else {
-    if (l.status !== "completed") actions += '<button class="btn" id="ls-complete">Complete lesson</button>';
+    if (l.status !== "completed") actions += checks.length
+      ? '<button class="btn" id="ls-tochecks">Check your standard</button>'
+      : '<button class="btn" id="ls-complete">Complete lesson</button>';
     else actions += '<div class="okbox center">Lesson complete</div>';
     if (!l.required && l.status !== "completed" && l.status !== "skipped") actions += '<button class="btn ghost" id="ls-skip">Skip for now</button>';
   }
   if (state.lessonPage > 0) actions += '<button class="btn ghost" id="ls-back">Back</button>';
   $("lesson-actions").innerHTML = actions;
   const on = (id, f) => { const el = $(id); if (el) el.addEventListener("click", f); };
+  document.querySelectorAll("[data-check-q]").forEach((el) => el.addEventListener("click", () => {
+    state.lessonChecks = state.lessonChecks || {};
+    state.lessonChecks[Number(el.getAttribute("data-check-q"))] = Number(el.getAttribute("data-check-o"));
+    if (state.lessonCheckMissed) delete state.lessonCheckMissed[Number(el.getAttribute("data-check-q"))];
+    renderLessonPage();
+  }));
   on("ls-next", () => { state.lessonPage++; renderLessonPage(); });
+  on("ls-tochecks", () => { state.lessonPage = pages.length; renderLessonPage(); });
   on("ls-back", () => { state.lessonPage--; renderLessonPage(); });
   on("ls-complete", (event) => guard(event.currentTarget, async () => {
     try {
-      if (state.live) await fn("POST", "/api/standard/lessons/" + l.n + "/complete", {});
+      if (checks.length) {
+        const answers = checks.map((c, qi) => (state.lessonChecks || {})[qi]);
+        if (state.live) {
+          await fn("POST", "/api/standard/lessons/" + l.n + "/complete", { check_answers: answers });
+        } else {
+          const failed = checks.map((c, qi) => ({ c, qi })).filter(({ c, qi }) => answers[qi] !== c.correct);
+          if (failed.length) {
+            state.lessonCheckMissed = {};
+            failed.forEach(({ c, qi }) => { state.lessonCheckMissed[qi] = c.source; });
+            renderLessonPage();
+            toast("Not yet. The line under each missed question is the standard to re-read.");
+            return;
+          }
+          fxProgress[l.n] = "completed"; if (state.me) state.me.standard = fxStandardSummary();
+        }
+      } else if (state.live) await fn("POST", "/api/standard/lessons/" + l.n + "/complete", {});
       else { fxProgress[l.n] = "completed"; if (state.me) state.me.standard = fxStandardSummary(); }
       toast("Lesson " + l.n + " complete");
       openStandard();
-    } catch (e) { toast(friendlyErr(e)); }
+    } catch (e) {
+      if (e && e.code === "checks_not_passed" && e.data && Array.isArray(e.data.failed)) {
+        state.lessonCheckMissed = {};
+        e.data.failed.forEach((f) => { state.lessonCheckMissed[f.index] = f.source; });
+        renderLessonPage();
+        toast("Not yet. The line under each missed question is the standard to re-read.");
+        return;
+      }
+      toast(friendlyErr(e));
+    }
   }));
   on("ls-skip", (event) => guard(event.currentTarget, async () => {
     try {
@@ -1910,6 +2067,10 @@ function init() {
     const target = b.getAttribute("data-back");
     if (target === "scr-clean" && state.clean) { openClean(state.clean.id, state.cleanBack); return; }
     if (target === "scr-mine" && state.cleanBack === "scr-host-cleans") { openHostCleans(); return; }
+    /* My Cleans is re-fetched every time it is shown (full
+       polish pass), so a clean completed a moment ago never
+       still reads in progress. */
+    if (target === "scr-mine") { openMine(); return; }
     if (target === "scr-home" && state.me) { renderHome(); }
     show(target);
   }));
@@ -1934,6 +2095,7 @@ function init() {
   $("cal-prev").addEventListener("click", () => { state.calMonth = new Date(state.calMonth.getFullYear(), state.calMonth.getMonth() - 1, 1); renderCalendar(); });
   $("cal-next").addEventListener("click", () => { state.calMonth = new Date(state.calMonth.getFullYear(), state.calMonth.getMonth() + 1, 1); renderCalendar(); });
   show("scr-landing");
+  if (state.live) restoreCleansSession();
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("./sw.js"); } catch (e) { /* non-fatal */ } }
 }
 document.addEventListener("DOMContentLoaded", init);
