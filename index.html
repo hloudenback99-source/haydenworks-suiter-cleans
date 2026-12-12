@@ -742,8 +742,8 @@ function fxStandardSummary() {
   return { lessons_completed: done, lessons_total: 6, lesson_1_completed: fxProgress[1] === "completed", progress: FX_LESSONS.map((l) => ({ lesson_n: l.n, status: fxProgress[l.n] || "not_started" })) };
 }
 function fxMe() { const m = JSON.parse(JSON.stringify(FX_ME)); m.standard = fxStandardSummary(); return m; }
-function listingOf(id) { return FX_LISTINGS.find((l) => l.id === id) || FX_LISTINGS[0]; }
-function cleanListing(c) { const l = listingOf(c.listing_id); return { title: c.listing_title || l.title, city: c.city || l.city, cover: l.cover, host_name: c.host_name || l.host_name }; }
+function listingOf(id) { return FX_LISTINGS.find((l) => l.id === id) || null; }
+function cleanListing(c) { const l = listingOf(c.listing_id) || {}; return { title: c.listing_title || (c.listing && c.listing.title) || l.title || "A listing", city: c.city || (c.listing && c.listing.address && c.listing.address.city) || l.city || "", cover: l.cover || "linear-gradient(135deg,#63D2B6,#F04452)", host_name: c.host_name || c.host_display_name || l.host_name || "" }; }
 /* ---------------- API layer ---------------- */
 async function authPost(path, body) {
   const res = await fetch(DEPLOY.supabaseUrl + path, {
