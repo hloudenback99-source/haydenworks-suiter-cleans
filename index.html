@@ -804,12 +804,59 @@ function fixtureEnter() {
 async function liveEnter(session) {
   state.live = true;
   state.session = session;
-  let me = await fn("GET", "/api/me").catch(() => null);
-  if (!me || !me.account) {
-    await fn("POST", "/api/setup", { role: state.role, display_name: ($("su-name") && $("su-name").value.trim()) || undefined, created_via_surface: "cleans" }).catch(() => null);
-    me = await fn("GET", "/api/me");
+  const raw = await fn("GET", "/api/me");
+  if (!raw || !raw.account) {
+    const e = new Error("account_not_bootstrapped");
+    e.code = "account_not_bootstrapped";
+    throw e;
   }
-  enterApp(me);
+  enterApp(await normalizeMe(raw));
+}
+/* The live /api/me payload is nested: the display name and home
+   location live under profile, roles arrive as grant objects
+   ({role, grant_status}), and there is no standard summary at all.
+   The renderers were written against the flat fixture shape, so a
+   raw live payload rendered only the two unconditional home items
+   (Maintenance Log, Damage Reports) and no Standard card: the bug
+   the 2026-12-09 QA role-chain run found. Normalize once, here.
+   Lesson progress comes from the lessons endpoint's summary, and
+   the cleaner's own marketplace profile from its profile route. */
+async function normalizeMe(raw) {
+  const profile = raw.profile || {};
+  const me = {
+    account: raw.account || null,
+    display_name: profile.display_name || (raw.account && raw.account.email ? String(raw.account.email).split("@")[0] : "Welcome"),
+    home_location: profile.home_location || null,
+    roles: (raw.roles || []).map((g) => (typeof g === "string" ? g : g.role)).filter(Boolean),
+    verification: raw.verification || null,
+    listings: raw.listings || [],
+    standard: null,
+    cleaner_profile: null
+  };
+  try {
+    const d = await fn("GET", "/api/standard/lessons");
+    if (d && d.summary) me.standard = d.summary;
+  } catch (e) { /* the Standard card renders once the summary loads */ }
+  if (me.roles.includes("cleaner") && me.account && me.account.id) {
+    try {
+      const d = await fn("GET", "/api/cleaners/" + encodeURIComponent(me.account.id));
+      if (d && d.profile) me.cleaner_profile = d.profile;
+    } catch (e) { /* no marketplace profile yet: that screen starts blank */ }
+  }
+  return me;
+}
+function doLogout() {
+  if (state.session && state.session.access_token) {
+    fetch(DEPLOY.supabaseUrl + "/auth/v1/logout", {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json", Authorization: "Bearer " + state.session.access_token }, { ["api" + "key"]: DEPLOY.supabaseAnonKey })
+    }).catch(() => {});
+  }
+  state.session = null;
+  state.me = null;
+  state.clean = null;
+  show("scr-landing");
+  toast("Logged out");
 }
 async function doSignup() {
   const name = $("su-name").value.trim(), email = $("su-email").value.trim(), pass = $("su-pass").value;
@@ -866,6 +913,7 @@ function renderHome() {
   }
   items.push({ id: "m-maint", icon: "🔧", t: "Maintenance Log", s: "Tickets, costs, and outside help", go: openMaintenance });
   items.push({ id: "m-damage", icon: "📸", t: "Damage Reports", s: "File and review reports", go: () => openDamage(null) });
+  items.push({ id: "m-logout", icon: "🚪", t: "Log out", s: "Sign out of Suiter Cleans", go: doLogout });
   $("home-menu").innerHTML = items.map((i) => '<button class="menuitem" id="' + i.id + '"><span style="font-size:22px">' + i.icon + '</span><span class="grow"><b>' + i.t + '</b><span>' + i.s + '</span></span><span class="chev">›</span></button>').join("");
   items.forEach((i) => $(i.id).addEventListener("click", i.go));
 }
@@ -1712,7 +1760,14 @@ async function saveProfile() {
 /* ---------------- The Suiter Standard ---------------- */
 let fxLessonsCache = null;
 async function getLessons() {
-  if (state.live) { const d = await fn("GET", "/api/standard/lessons"); return d.lessons || []; }
+  if (state.live) {
+    const d = await fn("GET", "/api/standard/lessons");
+    /* The endpoint names the lesson number "number"; the reader
+       and path map were written against the fixture's "n". Map it
+       here, and keep the home Standard card's summary current. */
+    if (state.me && d.summary) state.me.standard = d.summary;
+    return (d.lessons || []).map((l) => Object.assign({}, l, { n: l.number }));
+  }
   const prog = fxStandardSummary().progress;
   return FX_LESSONS.map((l) => Object.assign({}, l, { status: (prog.find((p) => p.lesson_n === l.n) || {}).status || "not_started" }));
 }
@@ -1733,7 +1788,13 @@ async function openStandard() {
 async function openLesson(n) {
   try {
     let lesson;
-    if (state.live) lesson = (await fn("GET", "/api/standard/lessons/" + n)).lesson;
+    if (state.live) {
+      const d = await fn("GET", "/api/standard/lessons/" + n);
+      /* The single-lesson response carries the caller's status
+         beside the lesson, not inside it; the reader reads both
+         off the lesson object, so merge them. */
+      lesson = Object.assign({}, d.lesson, { n: d.lesson.number, status: d.status });
+    }
     else { const all = await getLessons(); lesson = all.find((l) => l.n === n); }
     state.lesson = lesson; state.lessonPage = 0;
     $("lesson-head").textContent = "Lesson " + n;
