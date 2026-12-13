@@ -4,7 +4,7 @@
    the new shell instead of serving the stale one once and only
    catching up on the load after. The cache answers only when
    the network fails. Static assets stay cache-first. */
-const CACHE = "suiter-cleans-v0.1.8";
+const CACHE = "suiter-cleans-v0.1.9";
 const SHELL = [
   "./",
   "./index.html",
